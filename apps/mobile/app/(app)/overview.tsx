@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import {
   CHALLENGE_LENGTH,
@@ -12,17 +12,10 @@ import {
 } from "@feelgood/shared";
 import { supabase } from "@/lib/supabase";
 import { flushOfflineQueue } from "@/lib/offline-queue";
-import { ChallengeGrid, ChallengeStats } from "@/components/ChallengeGrid";
-import { ContactUs } from "@/components/ContactUs";
-import {
-  Body,
-  BrandWordmark,
-  DarkButton,
-  DisplayTitle,
-  Kicker,
-  Screen,
-} from "@/components/ui";
-import { colors, space, typeScale } from "@/src/theme";
+import { ChallengeGrid } from "@/components/ChallengeGrid";
+import { Body, Screen } from "@/components/ui";
+import { PageLogoRow, T, V } from "@/components/tw";
+import { ChallengeReturnButtons, ContactUsCard, SettingsFooter } from "@/components/web/common";
 
 export default function OverviewScreen() {
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -100,46 +93,46 @@ export default function OverviewScreen() {
   }
 
   return (
-    <Screen edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <View style={styles.headerRow}>
-          <View style={styles.headerCopy}>
-            <Kicker>Challenge</Kicker>
-            <DisplayTitle size="lg" style={styles.title}>
-              All days
-            </DisplayTitle>
-          </View>
-          <BrandWordmark size="header" />
-        </View>
-        <Body style={styles.lead}>
-          Day {day} of {CHALLENGE_LENGTH}. Open today to log, or look back at a day you have already
-          reached.
-        </Body>
+    <Screen edges={["top"]} style={{ paddingHorizontal: 0 }}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        <V cls="px-6 pb-6 pt-6">
+          <PageLogoRow>
+            <T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-1">The Feel Good Challenge</T>
+            <T h cls="font-display text-4xl italic tracking-tight">All days</T>
+          </PageLogoRow>
+          <T cls="mt-3 text-sm text-muted-foreground leading-relaxed">Day {day} of {CHALLENGE_LENGTH}. Open today to log, or look back at a day you have already reached.</T>
+        </V>
 
-        <ChallengeStats streak={streak} completed={completed} />
+        <V cls="px-6 mb-4 grid grid-cols-2 gap-3">
+          <V cls="rounded-3xl bg-card p-4 ring-1 ring-foreground/5">
+            <T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Streak</T>
+            <T cls="mt-1 text-2xl font-display italic">{streak} <T cls="text-sm font-sans not-italic font-normal text-muted-foreground">days</T></T>
+          </V>
+          <V cls="rounded-3xl bg-card p-4 ring-1 ring-foreground/5">
+            <T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Complete</T>
+            <T cls="mt-1 text-2xl font-display italic">{completed} <T cls="text-sm font-sans not-italic font-normal text-muted-foreground">of {CHALLENGE_LENGTH}</T></T>
+          </V>
+        </V>
 
-        <DarkButton
-          label="Open today"
-          onPress={() => router.push("/(app)/today")}
-          style={styles.openToday}
-        />
+        <V cls="px-6 mb-8">
+          <V onPress={() => router.push("/(app)/today")} cls="w-full items-center rounded-full bg-foreground py-4 shadow-lg shadow-foreground/10">
+            <T cls="text-sm font-semibold uppercase tracking-widest text-background">Open today</T>
+          </V>
+        </V>
 
-        <ChallengeGrid
-          profile={profile}
-          entries={allEntries}
-          currentDay={day}
-          onPressDay={onPressDay}
-          onPressFinalCheckIn={() => router.push("/(app)/complete")}
-        />
+        <V cls="px-6">
+          <ChallengeGrid
+            profile={profile}
+            entries={allEntries}
+            currentDay={day}
+            onPressDay={onPressDay}
+            onPressFinalCheckIn={() => router.push("/(app)/complete")}
+          />
+        </V>
 
-        <ContactUs />
-
-        <Pressable style={styles.settings} onPress={() => router.push("/(app)/choose")}>
-          <Kicker style={styles.settingsText}>Areas</Kicker>
-        </Pressable>
-        <Pressable style={styles.settings} onPress={() => router.push("/(app)/settings")}>
-          <Kicker style={styles.settingsText}>Settings</Kicker>
-        </Pressable>
+        <ContactUsCard />
+        <ChallengeReturnButtons hideFeelGoodHub appAccessLabel="Area access" />
+        <SettingsFooter />
       </ScrollView>
     </Screen>
   );
@@ -147,20 +140,4 @@ export default function OverviewScreen() {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  scroll: { paddingTop: space.lg, paddingBottom: 48 },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-  },
-  headerCopy: { flex: 1 },
-  title: {
-    marginTop: space.xs,
-    fontSize: typeScale.display2xl.fontSize,
-    lineHeight: typeScale.display2xl.lineHeight,
-  },
-  lead: { marginTop: space.md, marginBottom: space.p6 },
-  openToday: { marginBottom: space["2xl"], paddingVertical: space.lg },
-  settings: { alignItems: "center", paddingVertical: space.lg },
-  settingsText: { color: colors.mutedForeground },
 });

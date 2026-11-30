@@ -1,0 +1,90 @@
+- [x] Verify phone, landscape, tablet and desktop layouts; fixed narrow-screen area buttons and stacked client date filters. All 151 preview/public layout checks passed without clipped controls, horizontal page overflow or page errors; 15 targeted tests and build passed.
+- [x] Fix Prepare PDF placement in Check-in monitoring with a full-width button below the client list; verified 16px spacing and a successful PDF download at phone width.
+- [x] Change the App access eyebrow label to Area access; verified the phone preview and clean build.
+- [x] Add multi-client selection to Check-in monitoring PDF exports and move preview practitioner editing access into Administration; verified selected-only PDF contents, zero-selection lockout, admin editing readback in the client preview, no client practitioner controls, phone/desktop layouts and 82 passing tests.
+- [x] Tighten Settings spacing beneath Today and All days, remove Today App access, and replace All days Feel Good Hub with Area access; verified 20px gaps and chooser navigation on phone and desktop, with 81 tests passing.
+- [x] Replace the sales homepage with app entry and show the wordmark inside App access at the top right; signed-out entry and logo verified on phone and desktop.
+- [x] Remove All days navigation from Mindset and Check-in History, retaining Today return buttons; both return flows verified in preview.
+- [x] Add PDF downloads for Clinic intake, monthly check-in and filtered habit reports in shared client/practitioner views; sample downloads verified, all PDF pages inspected and page breaks refined; 80 tests pass.
+- [ ] Verify PDF downloads with a signed-in client/practitioner. Blocked: no matching user session and no isolated demo backend for fictional clinical records; shared preview downloads are verified.
+- [x] Make intro automatically finish at App access without a replay button; verified full-screen GIF after image load.
+- [x] Open Feel Good Hub after intake submission; save drafts and keep submitted forms immutable; verified local preview submission and read-only return.
+- [x] Show and enforce next Clinic check-in date one calendar month after intake/latest check-in submission; tests and database triggers enforce the date.
+- [x] Add Settings reminder setup, App Support email and signed-in password change; verified local controls and signed-in preference persistence.
+- [ ] Enable closed-app phone notification delivery. Requires Firebase Cloud Messaging connection with web push credentials.
+- [x] Add client PDF/photo uploads with filenames, total files and upload progress; verified local PDF/photo upload and counts.
+- [x] Change the screenshot's brand text to GOOD THINGS HAPPEN HERE, preserving the logo.
+- [x] Add Hub Shop/Library buttons, put Challenge above contact, personalise greetings, fix monthly box and App access line break.
+- [x] Add a PDF Library with administrator uploads and approved client reading; verified local upload/open/remove and client-only controls at 320px, 390px and 1074px. Unapproved signed-in entry redirects to App access.
+- [x] Shop button links to the store
+- [ ] Verify live Library administrator upload/readback and password update. Blocked: no authorized administrator session or user's private current password; preview exercised locally instead.
+- [x] Tighten intake progress and section spacing in the latest screenshot.
+- [x] Rename the dashboard quote to Today's Mindset Motivation and remove its gradient background.
+- [x] Rename wearables to Your Daily Good Data; verified at 320px, 390px and 1074px.
+- [x] Move the wearable device list off Your Daily Good Data into a new Settings screen with account sign-out; verified preview and signed-in at phone width.
+- [x] Update Feel Good Hub with editable pod/powder details, daily plan habit tick-offs, latest-results detail view and WhatsApp contact; verified local preview and signed-in screen rendering.
+- [x] Add local text-PDF result import with practitioner review before applying results; verified PDF read, review gate and results readback in preview, with 53 passing tests.
+- [ ] Verify clinical product/result/habit writes in an isolated demo backend. Blocked: no isolated demo backend; real client health data remains prohibited until Australian residency is resolved. Scanned-report OCR is not included; use text PDFs or manual review entry.
+- [x] Put the mindset heading "One Session. One Moment." on two lines clear of the logo; verified at phone width.
+- [x] Show the branded intro as a phone-shaped app card in preview and on larger screens, and stop it covering the preview; verified phone and desktop.
+- [x] Restyle the check-in history screen with trend bars, day cards and metric pills; verified phone and desktop without clipping.
+- [x] Reduce shared heading sizes so complete wording fits without clipping across the app; verified all 21 preview screens at 320px, 390px and 1280px, plus real onboarding, Today and Clinic forms.
+- [x] Apply the onboarding-style app frame consistently to signed-in screens, preview screens, forms and the welcome GIF; full-width on phones and centred at 576px on larger screens.
+- [x] Arrange App access with the reference-style health message, two compact area cards and Mission below, all visible without scrolling; verified the real app and public preview at 390x844, 390x750 and 320x700.
+- [x] Keep shared page headings on one phone-width line, redesign App access with the Mission statement, and finish phone-only practitioner and administration workflows; verified 42 preview checks, all 8 intake steps, real signed-in screens and all 44 tests.
+- [x] Make every public, preview and signed-in screen, all form steps and the opening intro phone-friendly; verified 108 checks at 320px and 390px with no overflow or page errors, plus all 44 tests.
+- [x] Make the opening and replay intro a full-screen GIF only, and integrate every page title or navigation row with the consistent top-right logo; verified all phone screens and 44 tests.
+- [x] Remove the intake contact sentence and decorative 55 from Today, refresh app areas, and standardise top-right logo placement across pages; verified real and preview screens on desktop and mobile.
+- [x] Make all completed screens accessible in the public preview with local-only Clinic forms, review and administration examples; verified all 20 screens, form submissions, review saving and mobile layout without backend writes.
+- [x] Audit the existing app and publish a phased implementation plan for the uploaded healthcare brief.
+- [x] Build the complete eight-step Clinic intake form with autosave, resume, consent, secure submission and practitioner review.
+- [x] Build the monthly Clinic check-in with history, safety flags and practitioner review.
+- [x] Add the uploaded branded loading animation with reduced-motion fallback and no replay on page changes.
+- [x] Add the Clinic care hub (plan, supplements, results, appointments, messages) and practitioner care-plan management.
+- [x] Add versioned treatment plans, supplement regimes, results and adherence tracking.
+- [x] Assess appointments, messaging, education, shop and wearable integrations (docs/integrations-assessment.md).
+- [x] Show a wearables preview with example data.
+- [ ] Connect wearables for real. On hold: user only wants to see the data for now. (Shop, calendar sync and email alerts: not wanted.)
+- [ ] (Deferred by user: fictional data only until moved) Verify Australian health-data residency, security, demo isolation and end-to-end beta readiness.
+- [x] Restore exact brand red on Clinic buttons without disabled-state colour fading.
+- [x] Add personalised pod PDF support to the client Clinic page and admin uploads.
+- [x] Verify Clinic display and exact red button colours in the public preview; confirm owner-only document and file read policies.
+- [ ] Verify uploading and opening a personalised pod PDF while signed in. Blocked: awaiting a client PDF to use for the upload test.
+- [x] Add The Feel Good Society App chooser after sign-in.
+- [x] Enforce separate Challenge and Clinic Clients approvals for all accounts.
+- [x] Add administrator approval controls and verify access rules.
+- [x] Verify signed-in approval status and administrator registration controls.
+- [x] Assign the approval administrator to the explicitly identified account.
+- [x] Set up management@networkco.net as administrator using its existing confirmed account, leaving its password unchanged.
+- [x] Enable both areas for that administrator and verify signed-in access to all content pages for testing.
+- [x] Add a visible Forgot password option and verify the password-reset request.
+- [ ] Delete management@networkco.net so the user can register again. Blocked: account deletion requires the Cloud Users controls; no account-deletion tool is available here.
+- [x] Add one-time recovery-code entry with Cloud Auth verification and password update; verify invalid codes leave the password form locked.
+- [ ] Include the recovery code in password-reset emails. Blocked: no email sending domain is configured.
+- [x] Confirm reset return addresses are allowed, route recovery events to the password form, and show expired-link feedback.
+- [ ] Verify a fresh emailed recovery link through password saving. Blocked: requires the user’s newest email link and privately chosen password.- [x] Clinic documents upload rows readable (no cut-off text)
+- Softer fade from branded intro into App access
+- Check-in monitoring dashboard (done)
+- [x] Confirm clients can only view Library PDFs; add, rename, delete and file upload blocked for them by database rules; verified with a signed-in Clinic client against a live document.
+- [x] Remove the Time zone selector from Settings; reminders save against the default Australian time zone.
+- [x] Make the 7-day bars on Check-in monitoring clickable to reveal each client's day-by-day habits and pod/powder detail, matching what the client sees in the app.
+- [x] Change the Clinic intake card from a black background to a white one, keeping brand red and black text.
+- [x] Separate Hub pod/powder prescription links from the daily tick-off controls underneath; verified ingredient detail navigation and local tick readback in phone preview, with six care-hub tests passing.
+- [x] Retain preview Library PDFs and edited details across navigation/reload; verified PDF reopening and saved metadata after reload with client controls still view-only. Prescription detail hover uses brand pink.
+- [x] Make Settings Message us and Email support hover pink; verified both show brand pink with black text.
+- [x] Move preview Library uploads and editing to Administration; verified uploaded PDF and edited details appear and open in the view-only client Library.
+- [x] Add a bottom house button to every Clinic screen that returns to the Feel Good Hub; Settings keeps its written-out back control.
+- [x] Open one day by default in the preview Check-in monitoring list so the full habit and pod list is visible, with every day still tappable.
+- [x] Add client and date filters to Check-in monitoring; verified client selection, inclusive single-day details, 30-day range, reset, invalid dates and phone layout in local preview, with seven monitoring tests passing.
+- [x] Make red clickable controls and red hover states pink throughout the app, including Clinic navigation; verified Daily Good Data navigation stays clickable, selected goals and active preview controls hover pink with black text.
+- [x] Add typed client search to monitoring, clinical review and Administration, with date filters for submissions and registrations; verified searches, no matches, reset and opening a filtered review in phone preview.
+- [x] Check every page at iPhone 13 Pro size (390 × 844); all 26 sample screens and five public pages fit without horizontal overflow or clipped page headings.
+- [x] Add custom Clinic treatment-plan habits for both clients and assigned practitioners; verified local add/tick and practitioner add/readback, applied owner/assigned-care access policies, and included extra habits in monitoring.
+- [ ] Verify signed-in custom-habit persistence and practitioner writes in an isolated demo backend. Blocked: no isolated demo backend; fictional health-data writes to the shared live backend remain prohibited.
+- [x] Change the Your Daily Good Data wording from 'analysis at check-ins' to 'assessed at check-ins'; verified the preview screen shows the new wording.
+- [x] Make the added habit's edit and delete controls smaller so the row sits like the habits above it; verified the row is 48px like the prescribed habits with 32px controls.
+- [x] Make the Challenge and Clinic heading text smaller, matching the normal header size used elsewhere; verified 17.94px on phone and 28px on desktop, the same as other screen headings, with three description lines still aligned.
+- [x] Replace Today initials with All days navigation and add App access/Feel Good Hub bottom buttons to Today/dashboard and All days; all local destinations verified at 390px and desktop with no page errors, header fits, and 80 tests pass. Signed-in navigation uses existing approval/intake guards; no clinical writes performed.
+- [x] Remove App access from All days, add it below Challenge Complete, change Settings' written return button to App access, and add All days/top plus Today's dashboard/bottom navigation to Mindset Rewire and Check-in History. Verified all local destinations at 390px and desktop, inspected button screenshots, 80 tests pass and build OK. History remains the existing sample-only area.
+- [x] Change the Clinic intake and monthly check-in back link to "Return to main menu" opening App access; verified label and chooser navigation in preview at phone width.
+- [x] Remove the whole Clinic documents section from Administration (signed-in and preview) and delete its unused panel; verified the section is gone while care plans, Library and registration approvals remain.

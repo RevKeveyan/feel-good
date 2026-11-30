@@ -3,15 +3,14 @@ import {
   ActivityIndicator,
   Alert,
   Platform,
-  Pressable,
   Share,
   StyleSheet,
-  TextInput,
   View,
   type TextInputInstance,
 } from "react-native";
 import { Redirect, router } from "expo-router";
 import { supabase } from "@/lib/supabase";
+import { Btn, Field, PageLogoRow, T, V } from "@/components/tw";
 import {
   APPLE_SIGN_IN_ENABLED,
   GOOGLE_SIGN_IN_ENABLED,
@@ -30,15 +29,6 @@ import {
   verifySignupOtp,
 } from "@/lib/auth";
 import { trackEvent } from "@/lib/analytics";
-import {
-  BrandWordmark,
-  Body,
-  DisplayTitle,
-  Kicker,
-  Label,
-  OutlineButton,
-  PrimaryButton,
-} from "@/components/ui";
 import { KeyboardScreen } from "@/components/KeyboardScreen";
 import { borders, colors, fonts, radius, space, typeScale, withAlpha } from "@/src/theme";
 
@@ -264,14 +254,6 @@ export default function AuthScreen() {
     }
   }
 
-  const title =
-    mode === "forgot"
-      ? "Reset password"
-      : mode === "confirm"
-        ? "Enter confirm code"
-        : mode === "signin"
-          ? "Sign in"
-          : "Start your 55 days";
   const kicker =
     mode === "forgot"
       ? "We'll email you a one-time code"
@@ -281,200 +263,72 @@ export default function AuthScreen() {
           ? "Welcome back"
           : "Join the challenge";
 
-  const primaryLabel =
-    mode === "confirm"
-      ? "Confirm email"
-      : mode === "forgot"
-        ? "Send reset code"
-        : mode === "signin"
-          ? "Sign in"
-          : "Create account";
+
+  const webTitle = mode === "forgot" ? "Reset your password" : mode === "confirm" ? "Enter confirm code" : mode === "signin" ? "Sign in" : "Create your account";
+  const fieldCls = (name: string) => `min-h-12 w-full rounded-2xl bg-card px-4 py-3 text-base ring-1 ring-foreground/5 ${focusedField === name ? "ring-2 ring-primary/40" : ""}`;
 
   return (
     <KeyboardScreen style={styles.container} contentContainerStyle={styles.scrollInner}>
-      <View style={styles.content}>
-        <BrandWordmark size="md" />
-        <View style={styles.headingBlock}>
-          <Kicker style={styles.kicker}>{kicker}</Kicker>
-          <DisplayTitle size="md" style={styles.title}>
-            {title}
-          </DisplayTitle>
-        </View>
+      <V cls="px-6 pt-6">
+        <PageLogoRow>
+          <T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{kicker}</T>
+          <T h cls="mt-4 font-display text-3xl italic">{webTitle}</T>
+        </PageLogoRow>
+      </V>
 
-        {GOOGLE_SIGN_IN_ENABLED && mode !== "forgot" && mode !== "confirm" && (
+      <V cls="flex-1 px-6 py-8">
+        {mode !== "forgot" && mode !== "confirm" && (GOOGLE_SIGN_IN_ENABLED || (APPLE_SIGN_IN_ENABLED && Platform.OS === "ios")) && (
           <>
-            <OutlineButton label="Continue with Google" onPress={handleGoogle} disabled={loading} />
-
-            <View style={styles.divider}>
-              <View style={styles.line} />
-              <Kicker style={styles.or}>or</Kicker>
-              <View style={styles.line} />
-            </View>
+            {GOOGLE_SIGN_IN_ENABLED && <Btn onPress={handleGoogle} disabled={loading} cls="h-12 w-full rounded-full border border-input bg-card px-5 py-3 text-sm font-semibold text-foreground">Continue with Google</Btn>}
+            {APPLE_SIGN_IN_ENABLED && Platform.OS === "ios" && <Btn onPress={handleApple} disabled={loading} cls={`${GOOGLE_SIGN_IN_ENABLED ? "mt-3 " : ""}h-12 w-full rounded-full border border-input bg-card px-5 py-3 text-sm font-semibold text-foreground`}>Continue with Apple</Btn>}
+            <V cls="my-6 flex-row items-center gap-3">
+              <V cls="h-px flex-1 bg-border" />
+              <T cls="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">or</T>
+              <V cls="h-px flex-1 bg-border" />
+            </V>
           </>
         )}
 
-        {APPLE_SIGN_IN_ENABLED &&
-          Platform.OS === "ios" &&
-          mode !== "forgot" &&
-          mode !== "confirm" && (
-            <>
-              <OutlineButton label="Continue with Apple" onPress={handleApple} disabled={loading} />
-
-              <View style={styles.divider}>
-                <View style={styles.line} />
-                <Kicker style={styles.or}>or</Kicker>
-                <View style={styles.line} />
-              </View>
-            </>
+        <V cls="space-y-3">
+          {mode === "signup" && (
+            <Field cls={fieldCls("name")} placeholder="Your name" value={name} onChangeText={setName} autoCapitalize="words" returnKeyType="next" submitBehavior="submit"
+              onFocus={() => setFocusedField("name")} onBlur={() => setFocusedField(null)} onSubmitEditing={() => emailRef.current?.focus()} />
           )}
+          <Field ref={emailRef} cls={fieldCls("email")} placeholder="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address"
+            editable={mode !== "confirm" || !email} returnKeyType={mode === "forgot" ? "done" : "next"}
+            onFocus={() => setFocusedField("email")} onBlur={() => setFocusedField(null)}
+            onSubmitEditing={() => { if (mode === "forgot") { void handleEmail(); return; } if (mode === "confirm") { confirmCodeRef.current?.focus(); return; } passwordRef.current?.focus(); }} />
+          {mode === "confirm" && (
+            <Field ref={confirmCodeRef} cls={fieldCls("confirmCode")} placeholder="One-time code" value={confirmCode} onChangeText={setConfirmCode} autoCapitalize="none" keyboardType="number-pad"
+              onFocus={() => setFocusedField("confirmCode")} onBlur={() => setFocusedField(null)} />
+          )}
+          {mode !== "forgot" && mode !== "confirm" && (
+            <Field ref={passwordRef} cls={fieldCls("password")} placeholder="Password" value={password} onChangeText={setPassword} secureTextEntry returnKeyType="done"
+              onFocus={() => setFocusedField("password")} onBlur={() => setFocusedField(null)} onSubmitEditing={handleEmail} />
+          )}
+          {mode === "signup" ? <T cls="text-xs text-muted-foreground">By creating an account you confirm you are at least 16 years old and agree to the Terms of Service and Privacy Policy.</T> : null}
+          <Btn onPress={mode === "confirm" ? handleConfirmCode : handleEmail} disabled={loading} cls="h-12 w-full rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
+            {loading ? "..." : mode === "confirm" ? "Confirm email" : mode === "forgot" ? "Send reset link" : mode === "signin" ? "Sign in" : "Create account"}
+          </Btn>
+        </V>
 
-        {mode === "signup" && (
-          <TextInput
-            style={[styles.input, focusedField === "name" && styles.inputFocused]}
-            placeholder="Your name"
-            placeholderTextColor={colors.mutedForeground}
-            value={name}
-            onChangeText={setName}
-            autoCapitalize="words"
-            returnKeyType="next"
-            blurOnSubmit={false}
-            onFocus={() => setFocusedField("name")}
-            onBlur={() => setFocusedField(null)}
-            onSubmitEditing={() => emailRef.current?.focus()}
-          />
-        )}
-        <TextInput
-          ref={emailRef}
-          style={[styles.input, focusedField === "email" && styles.inputFocused]}
-          placeholder="Email"
-          placeholderTextColor={colors.mutedForeground}
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          editable={mode !== "confirm" || !email}
-          returnKeyType={mode === "forgot" ? "done" : mode === "confirm" ? "next" : "next"}
-          blurOnSubmit={mode === "forgot"}
-          onFocus={() => setFocusedField("email")}
-          onBlur={() => setFocusedField(null)}
-          onSubmitEditing={() => {
-            if (mode === "forgot") {
-              void handleEmail();
-              return;
-            }
-            if (mode === "confirm") {
-              confirmCodeRef.current?.focus();
-              return;
-            }
-            passwordRef.current?.focus();
-          }}
-        />
-        {mode === "confirm" && (
-          <TextInput
-            ref={confirmCodeRef}
-            style={[styles.input, focusedField === "confirmCode" && styles.inputFocused]}
-            placeholder="One-time code"
-            placeholderTextColor={colors.mutedForeground}
-            value={confirmCode}
-            onChangeText={setConfirmCode}
-            autoCapitalize="none"
-            keyboardType="number-pad"
-            onFocus={() => setFocusedField("confirmCode")}
-            onBlur={() => setFocusedField(null)}
-          />
-        )}
-        {mode !== "forgot" && mode !== "confirm" && (
-          <TextInput
-            ref={passwordRef}
-            style={[styles.input, focusedField === "password" && styles.inputFocused]}
-            placeholder="Password"
-            placeholderTextColor={colors.mutedForeground}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            returnKeyType="done"
-            onFocus={() => setFocusedField("password")}
-            onBlur={() => setFocusedField(null)}
-            onSubmitEditing={handleEmail}
-          />
-        )}
+        {mode === "signin" && <Btn variant="link" cls="mt-2 w-full" onPress={() => { setMode("forgot"); setPassword(""); }}>Forgot password?</Btn>}
+        {mode === "confirm" && <Btn variant="link" cls="mt-2 w-full" disabled={loading} onPress={handleResendConfirm}>Didn’t get it? Resend code</Btn>}
 
-        {mode === "signup" ? (
-          <Body size="sm" style={styles.ageNotice}>
-            By creating an account you confirm you are at least 16 years old and agree to the Terms
-            of Service and Privacy Policy.
-          </Body>
-        ) : null}
+        <V cls="mt-6 flex-row flex-wrap items-center justify-center">
+          <T cls="text-center text-xs text-muted-foreground">{mode === "forgot" ? "Remembered it?" : mode === "confirm" ? "Already confirmed?" : mode === "signin" ? "New here?" : "Already have an account?"} </T>
+          <Btn variant="link" cls="h-auto px-1 font-semibold text-primary underline" onPress={() => {
+            if (mode === "confirm") { setMode("signin"); setConfirmCode(""); return; }
+            setMode(mode === "signin" ? "signup" : "signin");
+          }}>{mode === "signin" ? "Create an account" : "Sign in"}</Btn>
+        </V>
 
-        {mode === "signin" && (
-          <Pressable onPress={() => setMode("forgot")} style={styles.forgotWrap}>
-            <Body size="sm" style={styles.forgotLink}>
-              Forgot password?
-            </Body>
-          </Pressable>
-        )}
-
-        {mode === "confirm" ? (
-          <>
-            <PrimaryButton
-              label="Confirm email"
-              onPress={handleConfirmCode}
-              loading={loading}
-              style={{ marginTop: space.sm }}
-            />
-            <Pressable onPress={handleResendConfirm} disabled={loading}>
-              <Body size="sm" style={styles.switchText}>
-                Didn’t get it? <Label style={styles.switchLink}>Resend code</Label>
-              </Body>
-            </Pressable>
-          </>
-        ) : (
-          <PrimaryButton
-            label={primaryLabel}
-            onPress={handleEmail}
-            loading={loading}
-            style={{ marginTop: space.sm }}
-          />
-        )}
-
-        <Pressable
-          onPress={() => {
-            if (mode === "confirm") {
-              setMode("signin");
-              setConfirmCode("");
-              return;
-            }
-            setMode(mode === "signin" ? "signup" : mode === "signup" ? "signin" : "signin");
-          }}
-        >
-          <Body size="sm" style={styles.switchText}>
-            {mode === "forgot"
-              ? "Remembered it? "
-              : mode === "confirm"
-                ? "Already confirmed? "
-                : mode === "signin"
-                  ? "New here? "
-                  : "Already have an account? "}
-            <Label style={styles.switchLink}>
-              {mode === "forgot" || mode === "confirm" || mode === "signup"
-                ? "Sign in"
-                : "Create an account"}
-            </Label>
-          </Body>
-        </Pressable>
-
-        <View style={styles.legalRow}>
-          <Pressable onPress={() => router.push("/privacy")} hitSlop={8}>
-            <Kicker style={styles.legalLink}>Privacy Policy</Kicker>
-          </Pressable>
-          <Body size="sm" style={styles.legalSep}>
-            ·
-          </Body>
-          <Pressable onPress={() => router.push("/terms")} hitSlop={8}>
-            <Kicker style={styles.legalLink}>Terms of Service</Kicker>
-          </Pressable>
-        </View>
-      </View>
+        <V cls="mt-6 flex-row items-center justify-center gap-2">
+          <V onPress={() => router.push("/privacy")}><T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Privacy Policy</T></V>
+          <T cls="text-xs text-muted-foreground">·</T>
+          <V onPress={() => router.push("/terms")}><T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Terms of Service</T></V>
+        </V>
+      </V>
     </KeyboardScreen>
   );
 }
@@ -490,7 +344,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
   },
   scrollInner: {
-    justifyContent: "center",
+    justifyContent: "flex-start",
   },
   content: {
     paddingHorizontal: space.screenX,

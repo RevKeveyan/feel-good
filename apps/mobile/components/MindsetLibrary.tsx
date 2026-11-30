@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Headphones, Lock, Pause, Play } from "@/components/ui/icons";
+import { I, PageLogoRow, T, V } from "@/components/tw";
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from "expo-audio";
 import {
   MINDSET_CATEGORIES,
@@ -8,7 +9,7 @@ import {
   getMindsetAudioUrl,
   type MindsetCategory,
 } from "@feelgood/shared";
-import { Body, DisplayTitle, Kicker, Label } from "@/components/ui";
+import { Body, Kicker, Label } from "@/components/ui";
 import { borders, colors, fonts, iconSizes, radius, space, typeScale } from "@/src/theme";
 
 const audioBase = process.env.EXPO_PUBLIC_MINDSET_AUDIO_BASE_URL ?? null;
@@ -59,21 +60,24 @@ export function MindsetLibrary({ compact = false }: { compact?: boolean }) {
 
   return (
     <View style={compact ? styles.compactRoot : undefined}>
-      <View style={[styles.header, compact && styles.headerCompact]}>
-        <View style={styles.iconTile}>
-          <Headphones size={iconSizes.md} color={colors.foreground} strokeWidth={2} />
-        </View>
-        <View style={styles.headerCopy}>
-          <Kicker>21-Day Mindset Practice</Kicker>
-          <DisplayTitle size="sm" style={styles.headerTitle}>
-            One Session. One Moment.
-          </DisplayTitle>
-          <Body size="sm" style={styles.headerBody}>
-            Guided tracks to support confidence, calm, and consistent habits — helping you feel
-            good, for good. This is wellness support, not medical advice.
-          </Body>
-        </View>
-      </View>
+      {compact ? (
+        <V cls="flex-row items-start gap-3 pb-4 pt-8">
+          <V cls="mt-1 size-11 shrink-0 items-center justify-center rounded-2xl bg-secondary"><I as={Headphones} cls="size-5 text-foreground" /></V>
+          <V cls="min-w-0 flex-1">
+            <T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">21-Day Mindset Rewire</T>
+            <T cls="font-display text-[clamp(1rem,5.2vw,1.5rem)] italic leading-tight tracking-tight">{`One Session.${"\n"}One Moment.`}</T>
+            <T cls="mt-1.5 text-sm text-left text-muted-foreground">Guided tracks designed to strengthen confidence, nurture emotional wellbeing and cultivate calm - helping you feel good, for good.</T>
+          </V>
+        </V>
+      ) : (
+        <V cls="pb-6 pt-6">
+          <PageLogoRow>
+            <T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">21-Day Mindset Rewire</T>
+            <T h cls="font-display text-[clamp(1rem,5.2vw,1.5rem)] italic leading-tight tracking-tight">{`One Session.${"\n"}One Moment.`}</T>
+          </PageLogoRow>
+          <T cls="mt-3 text-sm text-left text-muted-foreground">Guided tracks designed to strengthen confidence, nurture emotional wellbeing and cultivate calm - helping you feel good, for good.</T>
+        </V>
+      )}
 
       <View style={styles.chips}>
         {(["All", ...MINDSET_CATEGORIES] as const).map((c) => (

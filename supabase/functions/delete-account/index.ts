@@ -17,6 +17,10 @@ const USER_TABLES = [
   { table: "daily_entries", column: "user_id" },
   { table: "testimonials", column: "user_id" },
   { table: "user_roles", column: "user_id" },
+  // Clinic (web parity schema): client_documents has no FK to profiles, and a client's own
+  // audit events reference them as actor (ON DELETE RESTRICT), so both are removed explicitly.
+  { table: "client_documents", column: "user_id" },
+  { table: "clinical_audit_events", column: "client_id" },
   { table: "profiles", column: "id" },
 ] as const;
 

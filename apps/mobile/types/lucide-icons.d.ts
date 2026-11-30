@@ -159,3 +159,207 @@ declare module "lucide-react-native/dist/esm/icons/x.js" {
   const icon: LucideIcon;
   export default icon;
 }
+
+declare module "lucide-react-native/dist/esm/icons/settings.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/house.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/bell.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/key-round.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/mail.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/plus.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/watch.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/upload.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/image.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/file-down.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/download.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/loader-circle.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/chevron-left.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/chevron-right.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/chevron-down.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/chevron-up.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/info.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/send.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/pencil.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/target.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/pill.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/flask-conical.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/calendar-clock.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/shopping-bag.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/book-open.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/activity.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/bed-double.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/footprints.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/heart-pulse.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/lock-keyhole.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/shield-alert.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/search.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/database.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}
+
+declare module "lucide-react-native/dist/esm/icons/eye.js" {
+  import type { LucideIcon } from "lucide-react-native";
+  const icon: LucideIcon;
+  export default icon;
+}

@@ -94,6 +94,7 @@ function MetaItem({
         {label}
       </Kicker>
       <Text
+        numberOfLines={1}
         style={[styles.metaValue, muted && styles.metaValueMuted, accent && styles.metaValueAccent]}
       >
         {value}
@@ -128,23 +129,23 @@ const styles = StyleSheet.create({
   },
   meta: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "stretch",
     width: "100%",
     marginTop: space.p6,
-    paddingHorizontal: space.sm,
   },
-  metaItem: { flex: 1, alignItems: "center", minWidth: 0 },
+  /** Web: grid grid-cols-3 divide-x divide-border, each cell min-w-0 px-1 text-center. */
+  metaItem: { flex: 1, alignItems: "center", minWidth: 0, paddingHorizontal: 4 },
   divider: {
     width: 1,
-    height: space["2xl"],
     backgroundColor: colors.border,
     flexShrink: 0,
   },
-  metaKicker: { letterSpacing: 0, textAlign: "center" },
+  /** Web: font-mono text-[9px] uppercase. */
+  metaKicker: { letterSpacing: 0, textAlign: "center", fontSize: 9, lineHeight: 13.5 },
+  /** Web: whitespace-nowrap text-base font-semibold. */
   metaValue: {
-    marginTop: 2,
     fontFamily: fonts.sansSemi,
-    fontSize: typeScale.bodyLg.fontSize,
+    fontSize: typeScale.bodyBase.fontSize,
     lineHeight: 24,
     color: colors.foreground,
     textAlign: "center",

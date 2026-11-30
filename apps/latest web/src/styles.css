@@ -1,0 +1,143 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-lime: var(--lime);
+  --color-lime-foreground: var(--lime-foreground);
+  --color-brand-pink: var(--brand-pink);
+  --color-brand-red: var(--brand-red);
+  --color-brand-white: var(--brand-white);
+
+  --font-display: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Raleway', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'JetBrains Mono', monospace;
+
+  --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+:root {
+  --radius: 1rem;
+  /* Brand: off-white screens, white surfaces, black type, pink support, red action. */
+  --brand-pink: oklch(0.84705 0.06134 12.12); /* #F2BDC2 */
+  --brand-red: oklch(0.5722 0.23068 28.44);   /* #E00B10 */
+  --brand-white: oklch(1 0 0);                /* #FFFFFF */
+  --background: oklch(0.93088 0.00832 91.49); /* #EAE8E2 */
+  --foreground: oklch(0 0 0);                 /* #000000 */
+  --card: var(--brand-white);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --primary: var(--brand-red);
+  --primary-foreground: var(--brand-white);
+  --secondary: var(--brand-pink);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.965 0.018 12.12);
+  --muted-foreground: oklch(0.42 0 0);
+  --accent: var(--brand-red);
+  --accent-foreground: var(--brand-white);
+  --destructive: var(--brand-red);
+  --destructive-foreground: var(--brand-white);
+  --border: oklch(0 0 0 / 0.1);
+  --input: oklch(0 0 0 / 0.14);
+  --ring: oklch(0.5722 0.23068 28.44 / 0.45);
+  /* Legacy alias retained for existing UI references, now mapped to brand pink. */
+  --lime: var(--brand-pink);
+  --lime-foreground: var(--foreground);
+}
+
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@utility animate-entrance {
+  animation: slideUpFade 600ms var(--ease-out-expo) both;
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Keep phone browsers from zooming the whole screen when a field receives focus. */
+  @media (max-width: 639px) {
+    input, textarea, select {
+      font-size: 16px !important;
+    }
+  }
+}
+
+.page-logo-row h1,
+.page-logo-row h2 {
+  max-width: 100%;
+  font-size: clamp(1rem, 4.6vw, 1.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .page-logo-row .page-title-wide {
+    width: calc(100% + 4.625rem);
+  }
+}
+
+@media (min-width: 380px) and (max-width: 639px) {
+  .page-logo-row .page-title-wide {
+    width: calc(100% + 5.125rem);
+  }
+}
+
+/* Cover legacy red controls as well as design-system buttons without recolouring static red content. */
+@media (hover: hover) {
+  :is(button, a, [role="button"]):not(:disabled):not([aria-disabled="true"]):is(
+    [class~="bg-primary"],
+    [class~="bg-destructive"],
+    [class*="hover:bg-primary"],
+    [class*="hover:bg-destructive"],
+    [class*="hover:bg-accent"]
+  ):hover {
+    background-color: var(--secondary);
+    color: var(--secondary-foreground);
+    opacity: 1;
+  }
+  :is(button, a, [role="button"]):not(:disabled):not([aria-disabled="true"])[class*="hover:ring-primary"]:hover {
+    --tw-ring-color: var(--secondary);
+  }
+}

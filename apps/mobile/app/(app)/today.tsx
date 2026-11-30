@@ -13,7 +13,6 @@ import {
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
 import {
@@ -47,12 +46,14 @@ import {
   quoteForDate,
 } from "@feelgood/shared";
 import { supabase } from "@/lib/supabase";
-import { resolveAvatarUrl } from "@/lib/avatar";
 import { alertMediaPermissionNeeded } from "@/lib/media-permissions";
 import { enqueueUpsert, flushOfflineQueue } from "@/lib/offline-queue";
 import { cacheBustUrl, formatUploadError, uploadLocalImage } from "@/lib/upload-image";
 import { StruggleSheet } from "@/components/StruggleSheet";
 import { MindsetLibrary } from "@/components/MindsetLibrary";
+import { Btn, I, PageLogoRow, T, V } from "@/components/tw";
+import { ChallengeReturnButtons, PersonalGreeting, SettingsFooter } from "@/components/web/common";
+import { Settings as SettingsIcon } from "@/components/ui/icons";
 import {
   Body,
   BrandCard,
@@ -102,8 +103,6 @@ export default function TodayScreen() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [moveMinutes, setMoveMinutes] = useState("30");
   const [tab, setTab] = useState("Today");
-  const [initials, setInitials] = useState("FG");
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   const today = todayISO();
 
@@ -135,20 +134,6 @@ export default function TodayScreen() {
     }
 
     setProfile(profileRow);
-    const name = profileRow?.display_name || auth.user?.email || "FG";
-    setInitials(
-      name
-        .split(/\s+/)
-        .map((p) => p[0])
-        .join("")
-        .slice(0, 2)
-        .toUpperCase(),
-    );
-
-    setAvatarUrl(
-      await resolveAvatarUrl({ avatarPath: profileRow?.avatar_path, user: auth.user }),
-    );
-
     const rows = (entries ?? []) as DailyEntry[];
     setAllEntries(rows);
     setEntry(rows.find((r) => r.entry_date === today) ?? null);
@@ -326,117 +311,54 @@ export default function TodayScreen() {
     <>
       <Screen edges={["top"]}>
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-          <View style={styles.header}>
-            <View style={styles.headerTop}>
-              <View style={styles.headerCopy}>
-                <Pressable onPress={() => router.push("/(app)/overview")}>
-                  <Kicker>All days</Kicker>
-                </Pressable>
-                <Kicker
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.85}
-                  style={styles.headerDate}
-                >
-                  {formatDate(today)}
-                </Kicker>
-              </View>
-              <BrandWordmark size="headerLg" style={styles.headerLogo} />
-            </View>
-            <View style={styles.headerBottom}>
-              <View style={styles.dayRow}>
-                <DisplayTitle style={styles.dayTitle}>Day {day}</DisplayTitle>
-                <Body size="sm" style={styles.dayMuted}>
-                  of {CHALLENGE_LENGTH}
-                </Body>
-              </View>
-              <View style={styles.headerActions}>
-                <Pressable
-                  style={styles.headerIconBtn}
-                  onPress={() => router.push("/(app)/overview")}
-                  accessibilityLabel="All days"
-                >
-                  <CalendarDays size={16} color={colors.mutedForeground} strokeWidth={2} />
-                </Pressable>
-                <Pressable
-                  style={styles.headerIconBtn}
-                  onPress={() => router.push("/(app)/choose")}
-                  accessibilityLabel="App areas"
-                >
-                  <LayoutGrid size={16} color={colors.mutedForeground} strokeWidth={2} />
-                </Pressable>
-                <Pressable style={styles.avatar} onPress={() => router.push("/(app)/settings")}>
-                  {avatarUrl ? (
-                    <Image source={{ uri: avatarUrl }} style={styles.avatarImage} />
-                  ) : (
-                    <Text style={styles.avatarText}>{initials}</Text>
-                  )}
-                </Pressable>
-              </View>
-            </View>
-          </View>
+          <V cls="pb-6">
+            <PageLogoRow>
+              <V cls="flex-row items-center justify-between gap-3 pr-2">
+                <V cls="min-w-0 flex-1">
+                  <T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-1">{formatDate(today)}</T>
+                  <T h cls="font-mono text-[10px]! font-normal uppercase leading-normal! tracking-normal! text-muted-foreground">Day {day} of {CHALLENGE_LENGTH}</T>
+                </V>
+                <Btn variant="outline" size="sm" cls="shrink-0 rounded-full px-2 text-[11px]" onPress={() => router.push("/(app)/overview")}><I as={CalendarDays} size={16} /> All days</Btn>
+              </V>
+            </PageLogoRow>
+            <PersonalGreeting name={profile?.display_name ?? ""} />
+            <V cls="mt-4 flex-row items-center gap-2">
+              <Btn variant="ghost" size="icon" accessibilityLabel="App areas" onPress={() => router.push("/(app)/choose")} cls="size-10 rounded-full bg-card items-center justify-center ring-1 ring-foreground/10"><I as={LayoutGrid} cls="size-4 text-muted-foreground" /></Btn>
+              <Btn variant="ghost" size="icon" accessibilityLabel="Settings" onPress={() => router.push("/(app)/settings")} cls="size-10 rounded-full bg-card items-center justify-center ring-1 ring-foreground/10"><I as={SettingsIcon} cls="size-4 text-muted-foreground" /></Btn>
+            </V>
+          </V>
 
           {day >= CHALLENGE_LENGTH && (
-            <Pressable onPress={() => router.push("/(app)/complete")}>
-              <LinearGradient
-                colors={[...gradients.day55Banner]}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={styles.revealCta}
-              >
-                <View style={styles.revealCopy}>
-                  <Kicker style={styles.revealKicker}>Day 55 · Unlocked</Kicker>
-                  <DisplayTitle size="sm" style={styles.revealTitle}>
-                    Reveal your transformation
-                  </DisplayTitle>
-                </View>
-                <Text style={styles.revealArrow}>→</Text>
-              </LinearGradient>
-            </Pressable>
+            <V cls="mb-4">
+              <V onPress={() => router.push("/(app)/complete")} cls="w-full flex-row rounded-2xl bg-linear-to-br from-primary to-primary/80 text-primary-foreground p-5 items-center justify-between ring-1 ring-primary/20">
+                <V cls="flex-1">
+                  <T cls="font-mono text-[10px] uppercase tracking-widest opacity-80">Day 55 · Unlocked</T>
+                  <T cls="font-display italic text-xl mt-1">Reveal your transformation</T>
+                </V>
+                <T cls="text-2xl">→</T>
+              </V>
+            </V>
           )}
 
           {missedYest && (
-            <BrandCard style={styles.banner}>
-              <IconLabel
-                icon={<Heart size={iconSizes.md} color={colors.accent} strokeWidth={2} />}
-                style={styles.bannerRow}
-                gap={space.md}
-              >
-                <View style={styles.bannerCopy}>
-                  <Label style={styles.bannerTitle}>You missed yesterday.</Label>
-                  <Body size="sm">
-                    Your streak is paused, not lost. Complete today&apos;s challenge to continue
-                    your transformation.
-                  </Body>
-                </View>
-              </IconLabel>
-            </BrandCard>
+            <V cls="mb-4">
+              <V cls="flex-row rounded-2xl bg-accent/10 ring-1 ring-accent/30 p-4 gap-3">
+                <V cls="mt-0.5"><I as={Heart} cls="size-5 text-accent shrink-0" /></V>
+                <V cls="flex-1">
+                  <T cls="text-sm font-semibold text-foreground">You missed yesterday.</T>
+                  <T cls="text-xs text-muted-foreground mt-0.5">Your streak is paused, not lost. Complete today's challenge to continue your transformation.</T>
+                </V>
+              </V>
+            </V>
           )}
 
-          <GradientCard
-            colorsStops={gradients.quote}
-            style={styles.quoteCard}
-            orb={
-              <SoftOrb
-                size={160}
-                blur={64}
-                color={colors.accent}
-                opacity={0.4}
-                top={-40}
-                right={-40}
-              />
-            }
-          >
-            <Kicker style={styles.quoteKicker}>Today&apos;s reminder</Kicker>
-            <DisplayTitle size="sm" style={styles.quoteText}>
-              &ldquo;{quote.text}&rdquo;
-            </DisplayTitle>
-            {quote.author ? (
-              <Body size="sm" style={styles.quoteAuthor}>
-                - {quote.author}
-              </Body>
-            ) : null}
-          </GradientCard>
+          <V cls="mb-6">
+            <V cls="rounded-3xl bg-card ring-1 ring-foreground/5 p-5">
+              <T cls="font-mono text-[10px] uppercase tracking-widest text-primary mb-3">Today's Mindset Motivation</T>
+              <T cls="font-display italic text-lg leading-snug text-foreground">"{quote.text}"</T>
+              {quote.author ? <T cls="mt-3 text-xs text-muted-foreground">- {quote.author}</T> : null}
+            </V>
+          </V>
 
           <View style={styles.viewTabs}>
             <PillTab tabs={["Today", "Mindset"]} active={tab} onChange={setTab} />
@@ -662,13 +584,13 @@ export default function TodayScreen() {
             ) : null}
           </BrandCard>
 
-          <Pressable style={styles.linkRow} onPress={() => router.push("/(app)/settings")}>
-            <Kicker style={styles.linkText}>Settings</Kicker>
-          </Pressable>
-
           {isDayComplete(entry) && <Label style={styles.completeBadge}>Day complete</Label>}
             </>
           )}
+          <V cls="-mx-6">
+            <ChallengeReturnButtons hideAppAccess />
+            <SettingsFooter />
+          </V>
         </ScrollView>
       </Screen>
 
@@ -1145,8 +1067,7 @@ const styles = StyleSheet.create({
   },
   scoreCard: {
     marginBottom: space["2xl"],
-    paddingVertical: space.p8,
-    paddingHorizontal: space.p6,
+    padding: space.p5,
     overflow: "hidden",
   },
   scoreContent: { alignItems: "center", width: "100%" },

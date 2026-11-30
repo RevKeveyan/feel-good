@@ -1,0 +1,4 @@
+GRANT UPDATE (title) ON public.clinic_custom_habits TO authenticated;
+GRANT DELETE ON public.clinic_custom_habits TO authenticated;
+CREATE POLICY custom_habits_edit ON public.clinic_custom_habits FOR UPDATE TO authenticated USING ((client_id = auth.uid() AND public.has_area_access('clinic')) OR (client_id <> auth.uid() AND public.has_clinical_access(client_id))) WITH CHECK ((client_id = auth.uid() AND public.has_area_access('clinic')) OR (client_id <> auth.uid() AND public.has_clinical_access(client_id)));
+CREATE POLICY custom_habits_remove ON public.clinic_custom_habits FOR DELETE TO authenticated USING ((client_id = auth.uid() AND public.has_area_access('clinic')) OR (client_id <> auth.uid() AND public.has_clinical_access(client_id)));

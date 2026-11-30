@@ -1,28 +1,18 @@
-import { Pressable, ScrollView, StyleSheet } from "react-native";
-import { router } from "expo-router";
-import { ArrowLeft } from "@/components/ui/icons";
+import { ScrollView } from "react-native";
 import { MindsetLibrary } from "@/components/MindsetLibrary";
-import { IconLabel, Kicker, Screen } from "@/components/ui";
-import { colors, iconSizes, space } from "@/src/theme";
+import { Screen } from "@/components/ui";
+import { V } from "@/components/tw";
+import { ChallengeNavigationButton, SettingsFooter } from "@/components/web/common";
 
+/** Web `/mindset`. */
 export default function MindsetScreen() {
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
-        <Pressable onPress={() => router.back()}>
-          <IconLabel
-            gap={6}
-            icon={<ArrowLeft size={iconSizes.xs} color={colors.mutedForeground} strokeWidth={2} />}
-          >
-            <Kicker>Back to today</Kicker>
-          </IconLabel>
-        </Pressable>
+    <Screen edges={["top"]}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
         <MindsetLibrary />
+        <V cls="pt-6"><ChallengeNavigationButton destination="today" /></V>
+        <V cls="-mx-6"><SettingsFooter /></V>
       </ScrollView>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { paddingTop: 40, paddingBottom: 40, gap: space["2xl"] },
-});

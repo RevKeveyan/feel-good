@@ -30,6 +30,8 @@ import {
   type WheelScores,
 } from "@feelgood/shared";
 import { supabase } from "@/lib/supabase";
+import { I, PageLogoRow, T, V } from "@/components/tw";
+import { ChallengeNavigationButton, WebPage } from "@/components/web/common";
 import { submitTestimonial } from "@/lib/api";
 import {
   Body,
@@ -111,39 +113,27 @@ export default function CompleteScreen() {
 
   if (day < CHALLENGE_LENGTH) {
     return (
-      <Screen>
-        <View style={styles.center}>
-          <BrandCard style={styles.lockCard}>
-            <View style={styles.lockTile}>
-              <Lock size={iconSizes.lg} color={colors.primary} strokeWidth={2} />
-            </View>
-            <Kicker style={styles.lockKicker}>Sealed until Day {CHALLENGE_LENGTH}</Kicker>
-            <DisplayTitle style={styles.lockTitle}>Not yet.</DisplayTitle>
-            <Body style={styles.lockBody}>
-              Your completion reveal — the before-and-after wheel, your Future You letter, and your transformation — unlocks on Day {CHALLENGE_LENGTH}.
-            </Body>
-            <View style={styles.dayBox}>
-              <Kicker>You&apos;re on</Kicker>
-              <StatValue size="lg" style={styles.dayBig}>Day {day}</StatValue>
-              <Body size="sm">
-                {daysLeft} day{daysLeft === 1 ? "" : "s"} to go.
-              </Body>
-            </View>
-            <PrimaryButton
-              label="Back to today"
-              onPress={() => router.back()}
-              style={styles.lockCta}
-              trailingIcon={
-                <ArrowRight
-                  size={iconSizes.sm}
-                  color={colors.primaryForeground}
-                  strokeWidth={2}
-                />
-              }
-            />
-          </BrandCard>
-        </View>
-      </Screen>
+      <WebPage>
+        <V cls="px-6 pb-16 pt-6">
+          <PageLogoRow>
+            <T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground mb-2">Sealed until Day {CHALLENGE_LENGTH}</T>
+            <T h cls="font-display italic text-3xl">Not yet.</T>
+          </PageLogoRow>
+          <V cls="mt-4 rounded-3xl bg-card p-8 ring-1 ring-foreground/5 items-center">
+            <V cls="size-14 rounded-full bg-primary/10 items-center justify-center mb-4"><I as={Lock} cls="size-6 text-primary" /></V>
+            <T cls="text-sm text-muted-foreground mb-6 text-center">Your completion reveal — the before-and-after wheel, your Future You letter, and your transformation — unlocks on Day {CHALLENGE_LENGTH}.</T>
+            <V cls="w-full rounded-2xl bg-muted/40 p-4 mb-6 items-center">
+              <T cls="font-mono text-[10px] uppercase text-muted-foreground">You're on</T>
+              <T cls="font-display italic text-4xl mt-1">Day {day}</T>
+              <T cls="text-xs text-muted-foreground mt-1">{daysLeft} day{daysLeft === 1 ? "" : "s"} to go.</T>
+            </V>
+            <V onPress={() => router.push("/(app)/today")} cls="flex-row min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-semibold text-primary-foreground">
+              <T>Back to today</T><I as={ArrowRight} cls="size-4" />
+            </V>
+          </V>
+          <V cls="pt-6"><ChallengeNavigationButton destination="app" /></V>
+        </V>
+      </WebPage>
     );
   }
 
@@ -322,6 +312,7 @@ export default function CompleteScreen() {
   return (
     <Screen>
       {completeScroll}
+      <V cls="pb-4 pt-2"><ChallengeNavigationButton destination="app" /></V>
     </Screen>
   );
 }

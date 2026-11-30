@@ -1,0 +1,111 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1793140548871,
+      "tag": "0000_client_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793141898578,
+      "tag": "0001_clinic_personalised_pod_documents",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793219083533,
+      "tag": "0002_separate_app_area_approvals",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795802717409,
+      "tag": "0003_add_practitioner_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795802766755,
+      "tag": "0004_create_clinical_forms_and_reviews",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795804816539,
+      "tag": "0005_prevent_clinical_self_review",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795812179033,
+      "tag": "0006_clinic_care_hub",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795813940985,
+      "tag": "0007_hub_product_details_and_habits",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795815818870,
+      "tag": "0008_clinic_monthly_availability_and_reminder_preferences",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795815998363,
+      "tag": "0009_client_document_upload_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795816427353,
+      "tag": "0010_clinic_pdf_library",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795817929469,
+      "tag": "0011_library_admin_rename",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1795818401803,
+      "tag": "0012_library_description",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795822727881,
+      "tag": "0013_clinic_custom_habits",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795824173799,
+      "tag": "0014_clinic_custom_habits_edit_delete",
+      "breakpoints": true
+    }
+  ]
+}

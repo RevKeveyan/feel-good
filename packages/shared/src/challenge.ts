@@ -29,8 +29,8 @@ export type Profile = {
   challenge_start_date: string;
   onboarding_completed_at: string | null;
   avatar_path: string | null;
-  challenge_status: AreaAccessStatus;
-  clinic_status: AreaAccessStatus;
+  challenge_status?: AreaAccessStatus;
+  clinic_status?: AreaAccessStatus;
 };
 
 export function todayISO(): string {

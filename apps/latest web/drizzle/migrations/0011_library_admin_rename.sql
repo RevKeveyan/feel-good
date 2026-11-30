@@ -1,0 +1,2 @@
+GRANT UPDATE (title) ON public.clinic_library_documents TO authenticated;
+CREATE POLICY "Admins rename library documents" ON public.clinic_library_documents FOR UPDATE TO authenticated USING (public.has_role(auth.uid(), 'admin'::public.app_role)) WITH CHECK (public.has_role(auth.uid(), 'admin'::public.app_role) AND char_length(btrim(title)) BETWEEN 1 AND 160);

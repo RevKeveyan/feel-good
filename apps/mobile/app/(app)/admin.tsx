@@ -1,318 +1,115 @@
-import { useCallback, useState } from "react";
-import {
-  Alert,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import * as DocumentPicker from "expo-document-picker";
-import { router, useFocusEffect } from "expo-router";
-import {
-  CLINIC_DOC_LABELS,
-  CLINIC_DOC_TYPES,
-  type AreaAccessStatus,
-  type ClinicDocType,
-} from "@feelgood/shared";
-import { isCurrentUserAdmin } from "@/lib/access";
-import { supabase } from "@/lib/supabase";
-import { uploadClinicPdf } from "@/lib/upload-pdf";
-import {
-  Body,
-  Check,
-  FileText,
-  GhostButton,
-  OutlineButton,
-  PrimaryButton,
-  RotateCcw,
-  Screen,
-  Shield,
-  X,
-} from "@/components/ui";
-import { borders, colors, fonts, radius, space, typeScale, withAlpha } from "@/src/theme";
+import { useCallback, useEffect, useState } from "react";
+import { AdminAreaApprovalsView } from "@/components/web/AdminAreaApprovals";
+import { router } from "expo-router";
+import { Btn, I, PageLogoRow, T, V } from "@/components/tw";
+import { LibraryUploadPanel } from "@/components/web/ClinicLibraryView";
+import { WebPage } from "@/components/web/common";
+import { Check, Database, RefreshCw, Sparkles, X } from "@/components/ui/icons";
+import { listMemberAccess, listTestimonials, moderateTestimonial, reviewMemberAccess, type Testimonial } from "@/lib/clinic/api";
+import { uploadLibraryPdf } from "@/lib/clinic/library-upload";
 
-type AdminUser = {
-  id: string;
-  display_name: string | null;
-  email: string | null;
-  challenge_status: AreaAccessStatus;
-  clinic_status: AreaAccessStatus;
-};
+type Filter = "pending" | "approved" | "rejected" | "all";
 
+/** Web `/admin`. */
 export default function AdminScreen() {
-  const [users, setUsers] = useState<AdminUser[]>([]);
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [rows, setRows] = useState<Testimonial[]>([]);
+  const [filter, setFilter] = useState<Filter>("pending");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [flash, setFlash] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    const admin = await isCurrentUserAdmin();
-    if (!admin) {
-      setLoading(false);
-      router.replace("/(app)/choose");
-      return;
-    }
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("id, display_name, challenge_status, clinic_status")
-      .order("display_name", { ascending: true });
-    if (error) {
-      Alert.alert("Could not load users", error.message);
-      setLoading(false);
-      return;
-    }
-    setUsers(
-      (data ?? []).map((row) => ({
-        id: row.id as string,
-        display_name: (row.display_name as string | null) ?? null,
-        email: null,
-        challenge_status: (row.challenge_status as AreaAccessStatus) ?? "awaiting",
-        clinic_status: (row.clinic_status as AreaAccessStatus) ?? "awaiting",
-      })),
-    );
-    setLoading(false);
-  }, []);
+  const refresh = useCallback(async (f: Filter = filter) => {
+    setLoading(true); setError(null);
+    try { setRows(await listTestimonials(f)); }
+    catch (e) { setError(e instanceof Error ? e.message : "Failed to load"); }
+    finally { setLoading(false); }
+  }, [filter]);
+  useEffect(() => { void refresh(filter); }, [filter, refresh]);
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
-
-  async function setStatus(userId: string, area: "challenge" | "clinic", status: AreaAccessStatus) {
-    setBusy(`${userId}-${area}`);
-    const patch =
-      area === "challenge" ? { challenge_status: status } : { clinic_status: status };
-    const { error } = await supabase.from("profiles").update(patch).eq("id", userId);
-    setBusy(null);
-    if (error) {
-      Alert.alert("Update failed", error.message);
-      return;
-    }
-    await load();
-  }
-
-  async function uploadDoc(userId: string, docType: ClinicDocType) {
-    const picked = await DocumentPicker.getDocumentAsync({
-      type: "application/pdf",
-      copyToCacheDirectory: true,
-      multiple: false,
-    });
-    if (picked.canceled || !picked.assets?.[0]) return;
-    const asset = picked.assets[0];
-    setBusy(`${userId}-${docType}`);
+  async function onModerate(id: string, action: "approve" | "reject") {
+    setBusy(id);
     try {
-      await uploadClinicPdf({ userId, docType, uri: asset.uri });
-      Alert.alert("Uploaded", `${CLINIC_DOC_LABELS[docType]} saved.`);
-    } catch (e) {
-      Alert.alert("Upload failed", e instanceof Error ? e.message : "Try again.");
-    } finally {
-      setBusy(null);
-    }
+      await moderateTestimonial(id, action);
+      setRows((r) => r.filter((x) => x.id !== id));
+      setFlash(`Testimonial ${action === "approve" ? "approved" : "rejected"}.`);
+      setTimeout(() => setFlash(null), 2200);
+    } catch (e) { setError(e instanceof Error ? e.message : "Action failed"); }
+    finally { setBusy(null); }
   }
 
+  function onSeed() {
+    // The web only seeds when DEMO_BACKEND_ISOLATED is set; the live backend always refuses.
+    setFlash("Mock writes are disabled in the live backend. Use an isolated demo backend.");
+    setTimeout(() => setFlash(null), 3000);
+  }
+
+  const isForbidden = error?.toLowerCase().includes("forbidden");
   return (
-    <Screen>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <Pressable onPress={() => router.back()}>
-          <Body size="sm" style={styles.back}>
-            Back
-          </Body>
-        </Pressable>
-        <View style={styles.titleRow}>
-          <Shield size={24} color={colors.foreground} strokeWidth={2} />
-          <Text style={styles.title}>The Feel Good Society Admin</Text>
-        </View>
-        <Body style={styles.lead}>Review registrations and upload clinic PDFs per client.</Body>
-
-        {loading ? <Body>Loading…</Body> : null}
-
-        {users.map((user) => {
-          const open = expanded === user.id;
-          return (
-            <View key={user.id} style={styles.card}>
-              <Pressable onPress={() => setExpanded(open ? null : user.id)}>
-                <Text style={styles.name}>{user.display_name || "Member"}</Text>
-                <Body size="sm" style={styles.meta}>
-                  Challenge: {labelStatus(user.challenge_status)} · Clinic:{" "}
-                  {labelStatus(user.clinic_status)}
-                </Body>
-              </Pressable>
-
-              {open ? (
-                <View style={styles.panel}>
-                  <AreaActions
-                    title="Challenge"
-                    status={user.challenge_status}
-                    busy={busy === `${user.id}-challenge`}
-                    onApprove={() => void setStatus(user.id, "challenge", "approved")}
-                    onDecline={() => void setStatus(user.id, "challenge", "not_approved")}
-                    onReviewAgain={() => void setStatus(user.id, "challenge", "awaiting")}
-                  />
-                  <AreaActions
-                    title="Clinic"
-                    status={user.clinic_status}
-                    busy={busy === `${user.id}-clinic`}
-                    onApprove={() => void setStatus(user.id, "clinic", "approved")}
-                    onDecline={() => void setStatus(user.id, "clinic", "not_approved")}
-                    onReviewAgain={() => void setStatus(user.id, "clinic", "awaiting")}
-                  />
-
-                  <Text style={styles.section}>Clinic PDFs</Text>
-                  {CLINIC_DOC_TYPES.map((docType) => {
-                    const uploading = busy === `${user.id}-${docType}`;
-                    return (
-                      <Pressable
-                        key={docType}
-                        onPress={() => void uploadDoc(user.id, docType)}
-                        disabled={uploading}
-                        style={styles.uploadCell}
-                      >
-                        <FileText size={16} color={colors.primary} strokeWidth={2} />
-                        <Text style={styles.uploadText}>
-                          {uploading ? "Uploading…" : `Upload ${CLINIC_DOC_LABELS[docType]}`}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </View>
-              ) : null}
-            </View>
-          );
-        })}
-      </ScrollView>
-    </Screen>
+    <WebPage>
+      <V cls="px-6 pb-10 pt-6">
+        <PageLogoRow>
+          <V onPress={() => router.push("/(app)/choose")}><T cls="text-sm underline">← App areas</T></V>
+          <T h cls="mt-4 text-2xl font-semibold">Administration</T>
+        </PageLogoRow>
+        <V cls="mb-8 mt-3"><T cls="text-sm text-muted-foreground">Review pending submissions and seed mock data for testing.</T></V>
+        {!isForbidden && <>
+          <LibraryUploadPanel onUpload={uploadLibraryPdf} />
+          <Btn variant="outline" cls="mb-5 min-h-12 w-full rounded-full" onPress={() => router.push("/(app)/practitioner/care")}>Manage client care plans</Btn>
+          <Btn variant="outline" cls="mb-5 min-h-12 w-full rounded-full" onPress={() => router.push("/(app)/clinic/library")}>Edit Library PDFs</Btn>
+          <Btn variant="outline" cls="mb-5 min-h-12 w-full rounded-full" onPress={() => router.push("/(app)/clinic/monitoring")}>Check-in monitoring</Btn>
+          <AdminAreaApprovalsView list={listMemberAccess} review={reviewMemberAccess} />
+        </>}
+        {flash && <V cls="mb-4 rounded-md border border-secondary bg-secondary/30 p-3"><T cls="text-sm text-foreground">{flash}</T></V>}
+        {error && (
+          <V cls="mb-4 rounded-md border border-primary/30 bg-primary/10 p-3">
+            <T cls="text-sm text-primary">{error}</T>
+            {isForbidden && <T cls="mt-3 text-xs text-primary/80">An administrator account is required to manage approvals.</T>}
+          </V>
+        )}
+        {!isForbidden && <>
+          <V cls="mb-6 flex-row flex-wrap items-center gap-2">
+            {(["pending", "approved", "rejected", "all"] as Filter[]).map((f) => (
+              <Btn key={f} variant={filter === f ? "default" : "outline"} size="sm" onPress={() => setFilter(f)}>{f[0]!.toUpperCase() + f.slice(1)}</Btn>
+            ))}
+            <V cls="ml-auto flex-row gap-2">
+              <Btn size="sm" variant="outline" onPress={() => void refresh()} disabled={loading}><I as={RefreshCw} cls="size-3" /> Refresh</Btn>
+              <Btn size="sm" variant="secondary" onPress={onSeed} disabled={busy === "seed"}><I as={Database} cls="size-3" />{busy === "seed" ? "Seeding…" : "Seed mock data"}</Btn>
+            </V>
+          </V>
+          {loading ? <T cls="text-sm text-muted-foreground">Loading…</T> : rows.length === 0 ? (
+            <V cls="rounded-xl border border-border bg-card p-10 shadow"><T cls="text-center text-sm text-muted-foreground">No {filter === "all" ? "" : filter} testimonials yet.</T>{filter === "pending" && <T cls="mt-3 text-center text-sm text-muted-foreground">Use <T cls="font-bold">Seed mock data</T> to create some for testing.</T>}</V>
+          ) : (
+            <V cls="space-y-4">
+              {rows.map((t) => (
+                <V key={t.id} cls="rounded-xl border border-border bg-card p-5 shadow">
+                  <V cls="mb-2 flex-row items-start justify-between gap-4">
+                    <V cls="flex-1">
+                      <V cls="flex-row flex-wrap items-center gap-2">
+                        <T cls="font-bold">{t.display_name ?? "Anonymous"}</T>
+                        <V cls={`rounded-md border px-2.5 py-0.5 ${t.status === "approved" ? "border-transparent bg-primary" : t.status === "rejected" ? "border-transparent bg-destructive" : "border-transparent bg-secondary"}`}><T cls={`text-xs font-semibold ${t.status === "pending" ? "text-secondary-foreground" : "text-primary-foreground"}`}>{t.status}</T></V>
+                        <V cls="flex-row items-center gap-0.5">{Array.from({ length: t.rating }).map((_, i) => <I key={i} as={Sparkles} cls="size-3 text-primary" />)}</V>
+                      </V>
+                      {t.headline ? <T cls="mt-1 text-sm font-medium">{t.headline}</T> : null}
+                    </V>
+                    <T cls="text-xs text-muted-foreground">{new Date(t.created_at).toLocaleDateString()}</T>
+                  </V>
+                  <T cls="text-sm leading-relaxed text-foreground/90">{t.story}</T>
+                  <V cls="mt-3 flex-row items-center justify-between">
+                    <T cls="flex-1 text-xs text-muted-foreground">{t.permission_to_publish ? "✓ Permission to publish" : "✗ No publish permission"}</T>
+                    {t.status === "pending" && (
+                      <V cls="flex-row gap-2">
+                        <Btn size="sm" variant="outline" onPress={() => void onModerate(t.id, "reject")} disabled={busy === t.id}><I as={X} cls="size-3" /> Reject</Btn>
+                        <Btn size="sm" onPress={() => void onModerate(t.id, "approve")} disabled={busy === t.id}><I as={Check} cls="size-3" /> Approve</Btn>
+                      </V>
+                    )}
+                  </V>
+                </V>
+              ))}
+            </V>
+          )}
+        </>}
+      </V>
+    </WebPage>
   );
 }
-
-function AreaActions({
-  title,
-  status,
-  busy,
-  onApprove,
-  onDecline,
-  onReviewAgain,
-}: {
-  title: string;
-  status: AreaAccessStatus;
-  busy: boolean;
-  onApprove: () => void;
-  onDecline: () => void;
-  onReviewAgain: () => void;
-}) {
-  return (
-    <View style={styles.areaBlock}>
-      <Text style={styles.areaTitle}>{title}</Text>
-      <Text style={styles.statusText}>{labelStatus(status)}</Text>
-      <View style={styles.row}>
-        {status !== "approved" ? (
-          <PrimaryButton
-            label="Approve"
-            onPress={onApprove}
-            disabled={busy}
-            leadingIcon={<Check size={16} color={colors.primaryForeground} strokeWidth={2} />}
-            style={styles.smallBtn}
-          />
-        ) : null}
-        {status !== "not_approved" ? (
-          <OutlineButton
-            label={status === "approved" ? "Revoke" : "Decline"}
-            onPress={onDecline}
-            disabled={busy}
-            leadingIcon={<X size={16} color={colors.foreground} strokeWidth={2} />}
-            style={styles.smallBtn}
-          />
-        ) : null}
-        {status === "not_approved" ? (
-          <GhostButton
-            label="Review again"
-            onPress={onReviewAgain}
-            disabled={busy}
-            leadingIcon={<RotateCcw size={16} color={colors.foreground70} strokeWidth={2} />}
-            style={styles.smallBtn}
-          />
-        ) : null}
-      </View>
-    </View>
-  );
-}
-
-function labelStatus(status: AreaAccessStatus): string {
-  if (status === "approved") return "Approved";
-  if (status === "not_approved") return "Not approved";
-  return "Awaiting";
-}
-
-const styles = StyleSheet.create({
-  scroll: { paddingTop: space.lg, paddingBottom: 48 },
-  back: { color: colors.mutedForeground, marginBottom: space.md },
-  titleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-    marginBottom: space.sm,
-  },
-  title: {
-    flex: 1,
-    fontFamily: fonts.sansSemi,
-    fontSize: 24,
-    lineHeight: 30,
-    color: colors.foreground,
-  },
-  lead: { marginBottom: space.xl, color: colors.mutedForeground },
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    borderWidth: borders.hairline,
-    borderColor: colors.border,
-    padding: space.p5,
-    marginBottom: space.md,
-  },
-  name: {
-    fontFamily: fonts.sansSemi,
-    fontSize: typeScale.bodyBase.fontSize,
-    color: colors.foreground,
-  },
-  meta: { marginTop: space.xs, color: colors.mutedForeground },
-  panel: { marginTop: space.lg },
-  areaBlock: { marginBottom: space.lg },
-  areaTitle: {
-    fontFamily: fonts.sansSemi,
-    fontSize: typeScale.bodySm.fontSize,
-    color: colors.foreground,
-  },
-  statusText: {
-    fontFamily: fonts.sans,
-    fontSize: 12,
-    color: colors.mutedForeground,
-    marginTop: space.xs,
-  },
-  section: {
-    fontFamily: fonts.sansSemi,
-    fontSize: typeScale.bodySm.fontSize,
-    color: colors.mutedForeground,
-    marginBottom: space.sm,
-  },
-  row: { flexDirection: "row", gap: space.sm, flexWrap: "wrap", marginTop: space.md },
-  smallBtn: { flexGrow: 1, paddingVertical: space.sm },
-  uploadCell: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.sm,
-    backgroundColor: colors.card,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: withAlpha(colors.foreground, 0.1),
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
-    marginBottom: space.sm,
-  },
-  uploadText: {
-    fontFamily: fonts.sansSemi,
-    fontSize: typeScale.bodySm.fontSize,
-    color: colors.foreground,
-    flex: 1,
-  },
-});

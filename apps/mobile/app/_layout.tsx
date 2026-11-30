@@ -13,8 +13,11 @@ import {
   LeagueSpartan_800ExtraBold,
 } from "@expo-google-fonts/league-spartan";
 import {
+  Raleway_300Light,
+  Raleway_400Regular,
   Raleway_500Medium,
   Raleway_600SemiBold,
+  Raleway_700Bold,
 } from "@expo-google-fonts/raleway";
 import {
   OpenSans_400Regular,
@@ -26,6 +29,7 @@ import { initAnalytics } from "@/lib/analytics";
 import { completeSessionFromUrl, markPasswordRecoveryPending, parseAuthCallbackUrl } from "@/lib/auth";
 import { supabase } from "@/lib/supabase";
 import { colors } from "@/src/theme";
+import { Toaster } from "@/components/web/Toaster";
 
 LogBox.ignoreLogs([
   "expo-notifications: Android Push notifications",
@@ -72,8 +76,11 @@ export default function RootLayout() {
     LeagueSpartan_600SemiBold,
     LeagueSpartan_700Bold,
     LeagueSpartan_800ExtraBold,
+    Raleway_300Light,
+    Raleway_400Regular,
     Raleway_500Medium,
     Raleway_600SemiBold,
+    Raleway_700Bold,
     OpenSans_400Regular,
     OpenSans_500Medium,
     OpenSans_600SemiBold,
@@ -136,6 +143,7 @@ export default function RootLayout() {
         <Stack.Screen name="privacy" />
         <Stack.Screen name="terms" />
       </Stack>
+      <Toaster />
     </QueryClientProvider>
   );
 }

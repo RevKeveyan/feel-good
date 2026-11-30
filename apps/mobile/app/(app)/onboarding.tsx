@@ -26,6 +26,7 @@ import {
   type WheelScores,
 } from "@feelgood/shared";
 import { supabase } from "@/lib/supabase";
+import { PageLogoRow, T, V } from "@/components/tw";
 import {
   GradientArea,
   PromptField,
@@ -250,7 +251,7 @@ export default function OnboardingScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.container,
-          { paddingTop: layout.screenPadTop + insets.top },
+          { paddingTop: 24 + insets.top },
           step === "vision" && {
             flexGrow: 0,
             paddingBottom: layout.screenPadBottom + insets.bottom,
@@ -261,24 +262,27 @@ export default function OnboardingScreen() {
         keyboardDismissMode="on-drag"
         automaticallyAdjustKeyboardInsets={Platform.OS === "ios"}
       >
-        <Kicker style={styles.pageKicker}>The Feel Good Challenge · Onboarding</Kicker>
-        <View style={styles.progressRow}>
-          {Array.from({ length: progressCount }).map((_, i) => (
-            <View key={i} style={styles.progressTrack}>
-              {i <= visibleIndex ? (
-                <LinearGradient
-                  colors={[...gradients.progress]}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.progressFill}
-                />
-              ) : null}
-            </View>
-          ))}
-        </View>
-
-        <Kicker style={styles.stepEyebrow}>{stepEyebrow(step)}</Kicker>
-        <DisplayTitle style={styles.title}>{stepTitle(step)}</DisplayTitle>
+        <PageLogoRow>
+          <T cls="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-foreground/70">Challenge <T cls="text-primary">·</T> Onboarding</T>
+          <T cls="font-mono text-[10px] uppercase tracking-widest text-primary mb-3">{stepEyebrow(step)}</T>
+          <T h cls="font-display italic text-3xl leading-tight tracking-tight">{stepTitle(step)}</T>
+        </PageLogoRow>
+        <V cls="mb-6 mt-4">
+          <View style={styles.progressRow}>
+            {Array.from({ length: progressCount }).map((_, i) => (
+              <View key={i} style={styles.progressTrack}>
+                {i <= visibleIndex ? (
+                  <LinearGradient
+                    colors={[...gradients.progress]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 0 }}
+                    style={styles.progressFill}
+                  />
+                ) : null}
+              </View>
+            ))}
+          </View>
+        </V>
         {stepSubtitle(step) ? (
           <Body size="base" style={styles.subtitle}>
             {stepSubtitle(step)}
@@ -655,7 +659,7 @@ const styles = StyleSheet.create({
     color: colors.foreground70,
     marginBottom: space.md,
   },
-  progressRow: { flexDirection: "row", gap: 6, marginBottom: space["2xl"] },
+  progressRow: { flexDirection: "row", gap: 6 },
   progressTrack: {
     flex: 1,
     height: 6,

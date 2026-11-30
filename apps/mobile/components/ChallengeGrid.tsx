@@ -188,9 +188,9 @@ const styles = StyleSheet.create({
     marginTop: 6,
   },
   statUnit: { color: colors.mutedForeground },
-  week: { marginBottom: space.lg },
+  week: { marginBottom: space.p5 },
   weekLabel: { marginBottom: space.sm },
-  grid: { flexDirection: "row", gap: space.sm },
+  grid: { flexDirection: "row", gap: space.xs },
   cell: {
     flex: 1,
     aspectRatio: 1,
