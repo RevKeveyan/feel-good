@@ -9,7 +9,7 @@ import { WebPage } from "@/components/web/common";
 import { deleteAccount } from "@/lib/api";
 import { signOut } from "@/lib/auth";
 import { resolveAvatarUrl } from "@/lib/avatar";
-import { getReminderPreference, saveReminderPreference } from "@/lib/clinic/api";
+import { accessMap, getAppAccess, getReminderPreference, saveReminderPreference } from "@/lib/clinic/api";
 import { DEFAULT_REMINDER, type ReminderPreference } from "@/lib/clinic/settings";
 import { alertMediaPermissionNeeded } from "@/lib/media-permissions";
 import { ensureNotificationPermissions, scheduleDailyReminder, scheduleTestReminderInOneMinute } from "@/lib/notifications";
@@ -47,6 +47,7 @@ export default function SettingsScreen() {
   const [displayName, setDisplayName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [challengeApproved, setChallengeApproved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [reminder, setReminder] = useState<ReminderPreference>(DEFAULT_REMINDER);
 
@@ -56,8 +57,12 @@ export default function SettingsScreen() {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) return;
       setEmail(userData.user.email ?? "");
-      const { data: profile } = await supabase.from("profiles").select("display_name, avatar_path").eq("id", userData.user.id).maybeSingle();
+      const [{ data: profile }, appAccess] = await Promise.all([
+        supabase.from("profiles").select("display_name, avatar_path").eq("id", userData.user.id).maybeSingle(),
+        getAppAccess().catch(() => null),
+      ]);
       setDisplayName(profile?.display_name ?? "Your account");
+      setChallengeApproved(appAccess !== null && accessMap(appAccess).challenge === "approved");
       setAvatarUrl(await resolveAvatarUrl({ avatarPath: profile?.avatar_path, user: userData.user }));
       try { setReminder(await getReminderPreference()); } catch { notify.error("Unable to load saved reminder settings."); }
       setLoading(false);
@@ -145,6 +150,7 @@ export default function SettingsScreen() {
         displayName={displayName}
         email={email}
         profilePhoto={{ url: avatarUrl, busy: uploadingPhoto, onChange: changePhoto }}
+        onOpenProgress={challengeApproved ? () => router.push("/(app)/progress") : undefined}
         reminder={reminder}
         reminderNote="Your preferred time is saved to your account and used for a daily reminder on this phone."
         savedMessage="Reminder preferences saved. Your daily phone reminder is set."

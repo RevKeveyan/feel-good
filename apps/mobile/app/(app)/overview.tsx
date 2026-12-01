@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { Alert, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import {
   CHALLENGE_LENGTH,
@@ -13,17 +13,14 @@ import {
 import { supabase } from "@/lib/supabase";
 import { flushOfflineQueue } from "@/lib/offline-queue";
 import { ChallengeGrid } from "@/components/ChallengeGrid";
-import { VisionBoardGrid } from "@/components/VisionBoardGrid";
 import { Body, Screen } from "@/components/ui";
 import { PageLogoRow, T, V } from "@/components/tw";
 import { ChallengeReturnButtons, ContactUsCard, SettingsFooter } from "@/components/web/common";
-import { layout, space } from "@/src/theme";
 
 export default function OverviewScreen() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [allEntries, setAllEntries] = useState<DailyEntry[]>([]);
   const [loading, setLoading] = useState(true);
-  const { width } = useWindowDimensions();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -132,13 +129,6 @@ export default function OverviewScreen() {
             onPressFinalCheckIn={() => router.push("/(app)/complete")}
           />
         </V>
-
-        {profile && (
-          <V cls="mb-6 px-6">
-            <T cls="mb-4 font-display text-xl italic">Your vision board</T>
-            <VisionBoardGrid userId={profile.id} contentWidth={Math.min(width - 2 * space.screenX, layout.contentMaxWidth)} />
-          </V>
-        )}
 
         <ContactUsCard />
         <ChallengeReturnButtons hideFeelGoodHub appAccessLabel="Area access" />
