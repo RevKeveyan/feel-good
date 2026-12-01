@@ -8,6 +8,8 @@ const AREAS = [
   { area: "clinic" as const, title: "Clinic", lines: ["Your health forms,", "results, treatment plan", "and product details."], Icon: Stethoscope },
 ];
 
+const AREA_ACTION = "h-auto min-h-11 w-full gap-1 whitespace-normal rounded-full px-2 text-left text-[10px] min-[380px]:gap-2 min-[380px]:px-3 min-[380px]:text-[11px] sm:text-sm [&_svg]:size-3.5";
+
 export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, brand = true }: {
   access: Partial<Record<AppArea, AccessStatus>>;
   onEnter: (area: AppArea) => void;
@@ -31,12 +33,12 @@ export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, br
           const approved = canEnterArea(status);
           return (
             <section key={area} aria-label={title} className={`flex min-w-0 flex-col rounded-3xl p-3 text-left ring-1 sm:p-6 ${area === "challenge" ? "bg-secondary/35 ring-primary/15" : "bg-card ring-foreground/10"}`}>
-              <div className="flex min-h-8 items-center justify-between gap-2">
+              <div className="flex min-h-8 flex-wrap items-center justify-between gap-1 min-[380px]:gap-2">
                 <span className={`grid size-8 shrink-0 place-items-center rounded-full ${area === "challenge" ? "bg-card" : "bg-primary"}`}>
                   <Icon className={`size-4 ${area === "challenge" ? "text-primary" : "text-primary-foreground"}`} strokeWidth={1.8} />
                 </span>
                 {approved && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-card px-2 py-1 text-[9px] font-semibold text-primary ring-1 ring-primary/10">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-card px-1.5 py-1 text-[9px] font-semibold text-primary ring-1 ring-primary/10 min-[380px]:px-2">
                     <CheckCircle2 className="size-3 shrink-0" />
                     {accessLabel(status)}
                   </span>
@@ -50,11 +52,19 @@ export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, br
               </div>
               <div className="mt-2.5">
                 {approved ? (
-                  <Button className="h-11 w-full justify-between gap-1 rounded-full px-2 text-[10px] min-[380px]:gap-2 min-[380px]:px-3 min-[380px]:text-[11px] sm:text-sm" onClick={() => onEnter(area)}>Open {title}<ArrowRight className="size-3.5 shrink-0" /></Button>
+                  <Button className={AREA_ACTION} onClick={() => onEnter(area)}>
+                    <span className="min-w-0 flex-1">Open {title}</span>
+                    <ArrowRight />
+                  </Button>
                 ) : status ? (
-                  <Button className="h-11 w-full whitespace-normal rounded-full px-2 text-[10px] leading-4 disabled:opacity-100 disabled:text-muted-foreground" variant="outline" disabled><Lock className="size-3.5 shrink-0" />{status === "declined" ? "Not approved" : "Awaiting approval"}</Button>
+                  <Button className="h-auto min-h-11 w-full whitespace-normal rounded-full px-2 text-center text-[10px] leading-4 disabled:opacity-100 disabled:text-muted-foreground [&_svg]:size-3.5" variant="outline" disabled>
+                    <Lock /> <span className="min-w-0">{status === "declined" ? "Not approved" : "Awaiting approval"}</span>
+                  </Button>
                 ) : (
-                  <Button className="h-11 w-full justify-between gap-1 rounded-full px-2 text-[10px] min-[380px]:gap-2 min-[380px]:px-3 min-[380px]:text-[11px] sm:text-sm" variant="outline" disabled={busy} onClick={() => onRequest(area)}>Request access<ArrowRight className="size-3.5 shrink-0" /></Button>
+                  <Button className={AREA_ACTION} variant="outline" disabled={busy} onClick={() => onRequest(area)}>
+                    <span className="min-w-0 flex-1">Request access</span>
+                    <ArrowRight />
+                  </Button>
                 )}
               </div>
             </section>

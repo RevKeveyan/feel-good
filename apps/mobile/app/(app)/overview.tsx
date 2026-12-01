@@ -134,7 +134,7 @@ export default function OverviewScreen() {
         </V>
 
         {profile && (
-          <V cls="mb-6 px-6">
+          <V cls="mb-6 mt-5 px-6">
             <T cls="mb-4 font-display text-xl italic">Your vision board</T>
             <VisionBoardGrid userId={profile.id} contentWidth={Math.min(width - 2 * space.screenX, layout.contentMaxWidth)} />
           </V>

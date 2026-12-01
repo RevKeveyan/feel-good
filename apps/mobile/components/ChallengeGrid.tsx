@@ -8,11 +8,14 @@ import {
   type DayAvailability,
   type Profile,
 } from "@feelgood/shared";
-import { Kicker, Label } from "@/components/ui";
-import { borders, colors, fonts, radius, space, typeScale, withAlpha } from "@/src/theme";
+import { T, V } from "@/components/tw";
+import { colors, space, withAlpha } from "@/src/theme";
 
 const DAYS = Array.from({ length: CHALLENGE_LENGTH }, (_, i) => i + 1);
 const WEEK_LENGTH = 7;
+const CELL_BASE = "aspect-square w-full items-center justify-center rounded-2xl";
+const CELL_TODAY = "bg-secondary text-foreground ring-2 ring-primary";
+const CELL_LOCKED = "bg-card/60 ring-1 ring-foreground/5";
 
 const WEEKS: number[][] = [];
 for (let i = 0; i < DAYS.length; i += WEEK_LENGTH) WEEKS.push(DAYS.slice(i, i + WEEK_LENGTH));
@@ -47,10 +50,10 @@ export function ChallengeGrid({
   const finalUnlocked = currentDay >= CHALLENGE_LENGTH;
 
   return (
-    <>
+    <View style={styles.weeks}>
       {WEEKS.map((weekDays, weekIndex) => (
-        <View key={weekIndex} style={styles.week}>
-          <Kicker style={styles.weekLabel}>Week {weekIndex + 1}</Kicker>
+        <View key={weekIndex}>
+          <T cls="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Week {weekIndex + 1}</T>
           <View style={styles.grid}>
             {weekDays.map((n) => {
               const status = statuses[n - 1];
@@ -58,24 +61,24 @@ export function ChallengeGrid({
                 <Pressable
                   key={n}
                   onPress={() => onPressDay(n, status)}
-                  style={[styles.cell, cellStyle(status)]}
+                  style={styles.dayButton}
                   accessibilityLabel={labelForStatus(n, status)}
                 >
-                  {status === "past_complete" ? (
-                    <Check size={16} color={colors.primaryForeground} strokeWidth={2} />
-                  ) : status === "future" ? (
-                    <Lock
-                      size={14}
-                      color={withAlpha(colors.mutedForeground, 0.6)}
-                      strokeWidth={2}
-                    />
-                  ) : status === "past_incomplete" || status === "past_empty" ? (
-                    <Minus size={16} color={colors.mutedForeground} strokeWidth={2} />
-                  ) : (
-                    <Label style={[styles.cellNum, status === "today" && styles.cellNumToday]}>
-                      {n}
-                    </Label>
-                  )}
+                  <V cls={`${CELL_BASE} ${cellStyle(status)}`}>
+                    {status === "past_complete" ? (
+                      <Check size={16} color={colors.primaryForeground} strokeWidth={2} />
+                    ) : status === "future" ? (
+                      <Lock
+                        size={14}
+                        color={withAlpha(colors.mutedForeground, 0.6)}
+                        strokeWidth={2}
+                      />
+                    ) : status === "past_incomplete" || status === "past_empty" ? (
+                      <Minus size={16} color={colors.mutedForeground} strokeWidth={2} />
+                    ) : (
+                      <T cls="text-sm font-semibold">{n}</T>
+                    )}
+                  </V>
                 </Pressable>
               );
             })}
@@ -85,20 +88,22 @@ export function ChallengeGrid({
                   if (!finalUnlocked) return;
                   onPressFinalCheckIn?.();
                 }}
-                style={[styles.cell, finalUnlocked ? styles.cellToday : styles.cellFuture]}
+                style={styles.dayButton}
                 accessibilityLabel={
                   finalUnlocked ? "Final check-in form" : "Final check-in form locked until Day 55"
                 }
               >
-                {finalUnlocked ? (
-                  <ClipboardCheck size={16} color={colors.foreground} strokeWidth={2} />
-                ) : (
-                  <Lock
-                    size={14}
-                    color={withAlpha(colors.mutedForeground, 0.6)}
-                    strokeWidth={2}
-                  />
-                )}
+                <V cls={`${CELL_BASE} ${finalUnlocked ? CELL_TODAY : CELL_LOCKED}`}>
+                  {finalUnlocked ? (
+                    <ClipboardCheck size={16} color={colors.foreground} strokeWidth={2} />
+                  ) : (
+                    <Lock
+                      size={14}
+                      color={withAlpha(colors.mutedForeground, 0.6)}
+                      strokeWidth={2}
+                    />
+                  )}
+                </V>
               </Pressable>
             ) : weekDays.length < WEEK_LENGTH ? (
               Array.from({ length: WEEK_LENGTH - weekDays.length }).map((_, i) => (
@@ -108,21 +113,21 @@ export function ChallengeGrid({
           </View>
         </View>
       ))}
-    </>
+    </View>
   );
 }
 
 function cellStyle(status: DayAvailability) {
   switch (status) {
     case "today":
-      return styles.cellToday;
+      return CELL_TODAY;
     case "past_complete":
-      return styles.cellComplete;
+      return "bg-primary text-primary-foreground shadow-sm shadow-primary/20";
     case "past_incomplete":
     case "past_empty":
-      return styles.cellMissed;
+      return "bg-card ring-1 ring-foreground/10";
     default:
-      return styles.cellFuture;
+      return CELL_LOCKED;
   }
 }
 
@@ -142,40 +147,8 @@ function labelForStatus(n: number, status: DayAvailability) {
 }
 
 const styles = StyleSheet.create({
-  week: { marginBottom: space.p5 },
-  weekLabel: { marginBottom: space.sm },
+  weeks: { gap: space.p5 },
   grid: { flexDirection: "row", gap: space.xs },
-  cell: {
-    flex: 1,
-    aspectRatio: 1,
-    borderRadius: radius["2xl"],
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: borders.hairline,
-  },
+  dayButton: { flex: 1, minWidth: 0, minHeight: 44, justifyContent: "center" },
   cellPad: { flex: 1, aspectRatio: 1 },
-  cellToday: {
-    backgroundColor: colors.secondary,
-    borderWidth: borders.thick,
-    borderColor: colors.primary,
-  },
-  cellComplete: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-  },
-  cellMissed: {
-    backgroundColor: colors.card,
-    borderColor: colors.border,
-  },
-  cellFuture: {
-    backgroundColor: withAlpha(colors.card, 0.6),
-    borderColor: colors.ringHairline,
-  },
-  cellNum: {
-    fontFamily: fonts.sansSemi,
-    fontSize: typeScale.bodyMd.fontSize,
-  },
-  cellNumToday: {
-    color: colors.foreground,
-  },
 });

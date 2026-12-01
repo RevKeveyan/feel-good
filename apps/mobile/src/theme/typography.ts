@@ -1,5 +1,3 @@
-import { Platform } from "react-native";
-
 export const fonts = {
   display: "LeagueSpartan_400Regular",
   displayRegular: "LeagueSpartan_400Regular",
@@ -11,7 +9,10 @@ export const fonts = {
   sansMedium: "OpenSans_500Medium",
   sansSemi: "OpenSans_600SemiBold",
   sansBold: "OpenSans_700Bold",
-  kicker: Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }) as string,
+  kicker: "JetBrainsMono_400Regular",
+  kickerMedium: "JetBrainsMono_500Medium",
+  kickerSemi: "JetBrainsMono_600SemiBold",
+  kickerBold: "JetBrainsMono_700Bold",
   brand: "LeagueSpartan_800ExtraBold",
 } as const;
 
@@ -72,7 +73,7 @@ export const typeScale = {
 export const typographyRoles = {
   display: "League Spartan italic — headings (web font-display)",
   body: "Open Sans — body and UI (web font-sans)",
-  kicker: "System monospace uppercase 10px — web font-mono kickers",
+  kicker: "JetBrains Mono uppercase 10px — web font-mono kickers",
   label: "Open Sans semibold — habit titles and form labels (web text-sm)",
   brand: "League Spartan extra bold — brand wordmark fallback (PNG used on Auth)",
 } as const;

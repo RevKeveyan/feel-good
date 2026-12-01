@@ -7,6 +7,8 @@ const AREAS = [
   { area: "clinic" as const, title: "Clinic", lines: ["Your health forms,", "results, treatment plan", "and product details."], Icon: Stethoscope },
 ];
 
+const AREA_ACTION = "h-auto min-h-11 w-full gap-1 rounded-full px-2 text-left text-[10px] min-[380px]:gap-2 min-[380px]:px-3 min-[380px]:text-[11px] sm:text-sm";
+
 /** Web `components/AppAreaChooser.tsx`. */
 export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, brand = true }: {
   access: Partial<Record<AppArea, AccessStatus>>;
@@ -31,12 +33,12 @@ export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, br
           const approved = canEnterArea(status);
           return (
             <V key={area} cls={`min-w-0 flex-col rounded-3xl p-3 text-left ring-1 sm:p-6 ${area === "challenge" ? "bg-secondary/35 ring-primary/15" : "bg-card ring-foreground/10"}`}>
-              <V cls="flex-row min-h-8 items-center justify-between gap-2">
+              <V cls="flex-row min-h-8 flex-wrap items-center justify-between gap-1 min-[380px]:gap-2">
                 <V cls={`size-8 shrink-0 items-center justify-center rounded-full ${area === "challenge" ? "bg-card" : "bg-primary"}`}>
                   <I as={Icon} cls={`size-4 ${area === "challenge" ? "text-primary" : "text-primary-foreground"}`} strokeWidth={1.8} />
                 </V>
                 {approved && (
-                  <V cls="flex-row items-center gap-1 rounded-full bg-card px-2 py-1 text-[9px] font-semibold text-primary ring-1 ring-primary/10">
+                  <V cls="flex-row items-center gap-1 rounded-full bg-card px-1.5 py-1 text-[9px] font-semibold text-primary ring-1 ring-primary/10 min-[380px]:px-2">
                     <I as={CheckCircle2} cls="size-3 shrink-0" />
                     <T cls="leading-[1.5]">{accessLabel(status)}</T>
                   </V>
@@ -48,16 +50,16 @@ export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, br
               </V>
               <V cls="mt-2.5">
                 {approved ? (
-                  <Btn cls="h-11 w-full justify-between gap-1 rounded-full px-2 text-[10px] min-[380px]:gap-2 min-[380px]:px-3 min-[380px]:text-[11px]" onPress={() => onEnter(area)}>
-                    <T>Open {title}</T><I as={ArrowRight} cls="size-3.5 shrink-0" />
+                  <Btn cls={AREA_ACTION} onPress={() => onEnter(area)}>
+                    <T cls="flex-1">Open {title}</T><I as={ArrowRight} size={14} />
                   </Btn>
                 ) : status ? (
-                  <Btn variant="outline" cls="h-11 w-full rounded-full px-2 text-[10px] leading-4 text-muted-foreground disabled:opacity-100" disabled>
-                    <I as={Lock} cls="size-3.5 shrink-0" /><T cls="text-center">{status === "declined" ? "Not approved" : "Awaiting approval"}</T>
+                  <Btn variant="outline" cls="h-auto min-h-11 w-full rounded-full px-2 text-[10px] leading-4 text-muted-foreground disabled:opacity-100" disabled>
+                    <I as={Lock} size={14} /><T cls="text-center" style={{ flexShrink: 1 }}>{status === "declined" ? "Not approved" : "Awaiting approval"}</T>
                   </Btn>
                 ) : (
-                  <Btn variant="outline" cls="h-11 w-full justify-between gap-1 rounded-full px-2 text-[10px] min-[380px]:gap-2 min-[380px]:px-3 min-[380px]:text-[11px]" disabled={busy} onPress={() => onRequest(area)}>
-                    <T>Request access</T><I as={ArrowRight} cls="size-3.5 shrink-0" />
+                  <Btn variant="outline" cls={AREA_ACTION} disabled={busy} onPress={() => onRequest(area)}>
+                    <T cls="flex-1">Request access</T><I as={ArrowRight} size={14} />
                   </Btn>
                 )}
               </V>

@@ -473,7 +473,7 @@ export default function OnboardingScreen() {
               gap={space.sm}
               icon={<Lock size={iconSizes.xs} color={colors.mutedForeground} strokeWidth={2} />}
             >
-              <Body size="sm">Sealed until Day 55.</Body>
+              <T cls="text-xs text-muted-foreground">Sealed until Day 55.</T>
             </IconLabel>
           </>
         )}
@@ -636,7 +636,8 @@ const styles = StyleSheet.create({
   commitmentInput: {
     fontFamily: fonts.display,
     fontStyle: "italic",
-    fontSize: typeScale.displayLg.fontSize,
+    fontSize: typeScale.bodyBase.fontSize,
+    lineHeight: 28,
     color: colors.foreground,
     padding: 0,
     margin: 0,
@@ -679,13 +680,13 @@ const styles = StyleSheet.create({
   doneLead: {
     fontSize: typeScale.quote.fontSize,
     lineHeight: typeScale.quote.lineHeight,
-    letterSpacing: typeScale.quote.letterSpacing,
+    letterSpacing: 0,
     color: colors.foreground,
     marginBottom: space.lg,
   },
   doneBody: {
     color: withAlpha(colors.foreground, 0.85),
-    lineHeight: 23,
+    lineHeight: typeScale.bodyMd.fontSize * 1.625,
   },
   lockNoteTight: { marginTop: space.md },
 });

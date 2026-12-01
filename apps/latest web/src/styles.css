@@ -4,6 +4,34 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../../../packages/shared/assets/fonts/JetBrainsMono_400Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../../../packages/shared/assets/fonts/JetBrainsMono_500Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../../../packages/shared/assets/fonts/JetBrainsMono_600SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../../../packages/shared/assets/fonts/JetBrainsMono_700Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -40,7 +68,7 @@
   --font-display: 'League Spartan', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Raleway', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: ui-monospace, 'JetBrains Mono', monospace;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --ease-out-expo: cubic-bezier(0.19, 1, 0.22, 1);
 }
@@ -109,19 +137,7 @@
   font-size: clamp(1rem, 4.6vw, 1.75rem);
   line-height: 1.15;
   letter-spacing: -0.035em;
-  white-space: nowrap;
-}
-
-@media (max-width: 639px) {
-  .page-logo-row .page-title-wide {
-    width: calc(100% + 4.625rem);
-  }
-}
-
-@media (min-width: 380px) and (max-width: 639px) {
-  .page-logo-row .page-title-wide {
-    width: calc(100% + 5.125rem);
-  }
+  overflow-wrap: anywhere;
 }
 
 /* Cover legacy red controls as well as design-system buttons without recolouring static red content. */

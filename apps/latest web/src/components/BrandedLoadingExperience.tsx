@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import originalAsset from "@/assets/feel-good-loading-original.gif.asset.json";
+import introImage from "../../../../packages/shared/assets/feel-good-loading-original.gif";
 
 const INTRO_STORAGE_KEY = "feel-good-branded-intro-seen";
 
 function WelcomeGif({ className, onLoad }: { className: string; onLoad: () => void }) {
   return (
     <img
-      src={originalAsset.url}
+      src={introImage}
       alt="A welcome from Suzzi Hartery, founder of The Feel Good Society"
       className={className}
       fetchPriority="high"
@@ -59,7 +59,7 @@ export function BrandedLoadingExperience({
 
   if (contained) {
     return (
-      <div className={`aspect-[390/591] w-full overflow-hidden bg-background transition-[opacity,filter] duration-[1200ms] ease-out sm:aspect-[528/650] sm:rounded-[2rem] sm:shadow-sm sm:ring-1 sm:ring-foreground/5 ${leaving ? "opacity-0 blur-sm" : "opacity-100"}`}>
+      <div className={`aspect-[390/591] w-full overflow-hidden bg-background transition-opacity duration-[1200ms] ease-out motion-reduce:duration-[600ms] sm:aspect-[528/650] sm:rounded-[2rem] sm:shadow-sm sm:ring-1 sm:ring-foreground/5 ${leaving ? "opacity-0" : "opacity-100"}`}>
         <WelcomeGif onLoad={() => setLoaded(true)} className="block h-full w-full object-cover" />
       </div>
     );
@@ -67,7 +67,7 @@ export function BrandedLoadingExperience({
 
   return (
     <div
-      className={`fixed inset-0 z-[100] flex h-dvh w-full items-center justify-center overflow-hidden bg-muted transition-[opacity,filter] duration-[1200ms] ease-out sm:p-6 ${leaving ? "pointer-events-none opacity-0 blur-sm" : "opacity-100"}`}
+      className={`fixed inset-0 z-[100] flex h-dvh w-full items-center justify-center overflow-hidden bg-muted transition-opacity duration-[1200ms] ease-out motion-reduce:duration-[600ms] sm:p-6 ${leaving ? "pointer-events-none opacity-0" : "opacity-100"}`}
       role="status"
       aria-label="The Feel Good Society is loading"
     >

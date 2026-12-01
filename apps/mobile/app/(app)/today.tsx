@@ -21,7 +21,9 @@ import {
   CheckCircle2,
   Flame,
   Heart,
+  LayoutGrid,
   Lock,
+  Settings,
   X,
 } from "@/components/ui/icons";
 import {
@@ -314,6 +316,26 @@ export default function TodayScreen() {
               </V>
             </PageLogoRow>
             <PersonalGreeting name={profile?.display_name ?? ""} />
+            <V cls="mt-4 flex-row items-center gap-2">
+              <Btn
+                variant="ghost"
+                size="icon"
+                cls="size-10 rounded-full bg-card ring-1 ring-foreground/10"
+                accessibilityLabel="App areas"
+                onPress={() => router.push("/(app)/choose")}
+              >
+                <I as={LayoutGrid} cls="text-muted-foreground" />
+              </Btn>
+              <Btn
+                variant="ghost"
+                size="icon"
+                cls="size-10 rounded-full bg-card ring-1 ring-foreground/10"
+                accessibilityLabel="Settings"
+                onPress={() => router.push("/(app)/settings")}
+              >
+                <I as={Settings} cls="text-muted-foreground" />
+              </Btn>
+            </V>
           </V>
 
           {day >= CHALLENGE_LENGTH && (

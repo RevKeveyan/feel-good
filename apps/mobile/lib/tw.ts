@@ -8,7 +8,8 @@
  * Viewport queries use the screen width. Container queries use the measured parent
  * width. Native controls render their interactive states separately.
  */
-import { Platform, type TextStyle, type ViewStyle } from "react-native";
+import type { TextStyle, ViewStyle } from "react-native";
+import { fonts } from "@/src/theme/typography";
 
 export const twColors: Record<string, string> = {
   background: "#EAE8E2",
@@ -86,11 +87,11 @@ const SHADOWS: Record<string, ReadonlyArray<readonly [offsetY: number, blur: num
   "2xl": [[25, 50, -12, 0.25]],
 };
 
-const mono = Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }) as string;
-
 /** Pick the loaded font file that matches the CSS family + weight a browser would use. */
 export function fontFile(family: "sans" | "heading" | "display" | "mono", weight: number): { fontFamily: string; fontWeight?: TextStyle["fontWeight"] } {
-  if (family === "mono") return { fontFamily: mono, fontWeight: String(weight) as TextStyle["fontWeight"] };
+  if (family === "mono") {
+    return { fontFamily: weight >= 700 ? fonts.kickerBold : weight >= 600 ? fonts.kickerSemi : weight >= 500 ? fonts.kickerMedium : fonts.kicker };
+  }
   if (family === "display") {
     const file = weight >= 800 ? "LeagueSpartan_800ExtraBold" : weight >= 700 ? "LeagueSpartan_700Bold" : weight >= 600 ? "LeagueSpartan_600SemiBold" : "LeagueSpartan_400Regular";
     return { fontFamily: file };

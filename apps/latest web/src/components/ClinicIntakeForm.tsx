@@ -301,7 +301,7 @@ export function ClinicIntakeFormView({ data, saveDraft, submit, refetch, onRetur
         <PageLogoRow><div>
           {onReturn ? <Button variant="ghost" onClick={onReturn}><ChevronLeft className="size-3" /> Return to main menu</Button> : <Link to="/app" className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground"><ChevronLeft className="size-3" /> Return to main menu</Link>}
           <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.25em] text-primary">Health & Wellness Intake Form</p>
-          <h1 className="page-title-wide mt-2 font-display text-3xl italic tracking-tight sm:text-4xl">{step.title}</h1>
+          <h1 className="mt-2 font-display text-3xl italic tracking-tight sm:text-4xl">{step.title}</h1>
         </div></PageLogoRow>
         <p className="mt-3 text-sm text-muted-foreground">Step {stepIndex + 1} of 8. Your answers save as you go, so you can leave and return later.</p>
         <div className="mt-3 grid grid-cols-8 gap-1.5" aria-label="Intake progress">

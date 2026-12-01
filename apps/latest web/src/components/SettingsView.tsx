@@ -124,8 +124,8 @@ export function SettingsView({
       <section className="rounded-3xl bg-card p-5 ring-1 ring-foreground/10">
         <h2 className="font-heading text-lg font-semibold">Account</h2>
         <div className="mt-3 rounded-2xl bg-background px-4 py-3 ring-1 ring-foreground/10">
-          <p className="text-sm font-semibold">{displayName}</p>
-          <p className="text-xs text-muted-foreground">{email}</p>
+          <p className="text-sm font-semibold [overflow-wrap:anywhere]">{displayName}</p>
+          <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{email}</p>
         </div>
         <Button variant="outline" className="mt-3 min-h-12 w-full rounded-full" onClick={() => { setChangingPassword((value) => !value); setFeedback(""); }}><KeyRound className="size-4" /> Change password</Button>
         {changingPassword && <form className="mt-4 space-y-4" onSubmit={async (event) => { event.preventDefault(); setFeedback(""); const parsed = passwordChangeSchema.safeParse({ currentPassword, newPassword, confirmPassword }); if (!parsed.success) { setFeedback(parsed.error.issues[0]?.message ?? "Check your passwords."); return; } setBusy(true); try { await onChangePassword(parsed.data.currentPassword, parsed.data.newPassword); setCurrentPassword(""); setNewPassword(""); setConfirmPassword(""); setChangingPassword(false); setFeedback(preview ? "Preview only. No password was changed." : "Your password has been changed."); } catch (error) { setFeedback(error instanceof Error ? error.message : "Unable to change password."); } finally { setBusy(false); } }}>

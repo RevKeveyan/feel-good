@@ -3,7 +3,7 @@ import { ActivityIndicator, Linking, View } from "react-native";
 import { router } from "expo-router";
 import { CLINIC_DOC_LABELS, CLINIC_DOC_TYPES, type ClinicDocType } from "@feelgood/shared";
 import { Btn, I, PageLogoRow, T, V } from "@/components/tw";
-import { FileText } from "@/components/ui/icons";
+import { FileText, LayoutGrid } from "@/components/ui/icons";
 import { ContactUsCard, WebPage } from "@/components/web/common";
 import { ClinicFormsUnavailableError, getMyClinicFormStatus } from "@/lib/clinic/api";
 import { notify } from "@/lib/notify";
@@ -102,8 +102,10 @@ function ClinicDocuments() {
             </Btn>
           );
         })}
-        <ContactUsCard />
-        <Btn variant="outline" cls="min-h-12 w-full rounded-full" onPress={() => router.replace("/(app)/choose")}>App areas</Btn>
+        <ContactUsCard cls="mt-6" />
+        <Btn variant="outline" cls="min-h-12 w-full rounded-full" onPress={() => router.replace("/(app)/choose")}>
+          <I as={LayoutGrid} /> App areas
+        </Btn>
       </V>
     </WebPage>
   );
