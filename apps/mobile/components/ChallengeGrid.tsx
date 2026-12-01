@@ -8,7 +8,7 @@ import {
   type DayAvailability,
   type Profile,
 } from "@feelgood/shared";
-import { Body, Kicker, Label, StatValue } from "@/components/ui";
+import { Kicker, Label } from "@/components/ui";
 import { borders, colors, fonts, radius, space, typeScale, withAlpha } from "@/src/theme";
 
 const DAYS = Array.from({ length: CHALLENGE_LENGTH }, (_, i) => i + 1);
@@ -16,36 +16,6 @@ const WEEK_LENGTH = 7;
 
 const WEEKS: number[][] = [];
 for (let i = 0; i < DAYS.length; i += WEEK_LENGTH) WEEKS.push(DAYS.slice(i, i + WEEK_LENGTH));
-
-type StatsProps = {
-  streak: number;
-  completed: number;
-};
-
-export function ChallengeStats({ streak, completed }: StatsProps) {
-  return (
-    <View style={styles.stats}>
-      <View style={styles.stat}>
-        <Kicker>Streak</Kicker>
-        <View style={styles.statRow}>
-          <StatValue size="md">{streak}</StatValue>
-          <Body size="md" style={styles.statUnit}>
-            {streak === 1 ? "day" : "days"}
-          </Body>
-        </View>
-      </View>
-      <View style={styles.stat}>
-        <Kicker>Complete</Kicker>
-        <View style={styles.statRow}>
-          <StatValue size="md">{completed}</StatValue>
-          <Body size="md" style={styles.statUnit}>
-            of {CHALLENGE_LENGTH}
-          </Body>
-        </View>
-      </View>
-    </View>
-  );
-}
 
 type GridProps = {
   profile: Profile | null;
@@ -172,22 +142,6 @@ function labelForStatus(n: number, status: DayAvailability) {
 }
 
 const styles = StyleSheet.create({
-  stats: { flexDirection: "row", gap: space.md, marginBottom: space.lg },
-  stat: {
-    flex: 1,
-    backgroundColor: colors.card,
-    borderRadius: radius["3xl"],
-    padding: space.p4,
-    borderWidth: borders.hairline,
-    borderColor: colors.ringHairline,
-  },
-  statRow: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: space.xs,
-    marginTop: 6,
-  },
-  statUnit: { color: colors.mutedForeground },
   week: { marginBottom: space.p5 },
   weekLabel: { marginBottom: space.sm },
   grid: { flexDirection: "row", gap: space.xs },

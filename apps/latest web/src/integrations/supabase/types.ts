@@ -1104,6 +1104,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      list_registration_members: {
+        Args: never
+        Returns: { id: string; display_name: string | null; email: string | null }[]
+      }
       request_area_access: { Args: { _area: string }; Returns: undefined }
       valid_client_upload: {
         Args: {

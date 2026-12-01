@@ -146,9 +146,10 @@ function formatDateTyping(text: string) {
   return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6)}`;
 }
 
-export function ClientListFilters({ query, onQuery, dates }: {
+export function ClientListFilters({ query, onQuery, dates, searchPlaceholder = "Type a client name" }: {
   query: string;
   onQuery: (value: string) => void;
+  searchPlaceholder?: string;
   dates?: { from: string; to: string; onFrom: (value: string) => void; onTo: (value: string) => void; label: string };
 }) {
   const [dateWidth, setDateWidth] = useState(0);
@@ -159,7 +160,7 @@ export function ClientListFilters({ query, onQuery, dates }: {
         <T cls="text-xs font-semibold">Search clients</T>
         <View style={{ position: "relative", justifyContent: "center" }}>
           <View style={{ position: "absolute", left: 12, zIndex: 1 }} pointerEvents="none"><I as={Search} cls="size-4 text-muted-foreground" /></View>
-          <Input cls="bg-card pl-9" value={query} onChangeText={onQuery} placeholder="Type a client name" returnKeyType="search" accessibilityLabel="Search clients" />
+          <Input cls="bg-card pl-9" value={query} onChangeText={onQuery} placeholder={searchPlaceholder} returnKeyType="search" accessibilityLabel="Search clients" />
         </View>
       </V>
       {dates && (

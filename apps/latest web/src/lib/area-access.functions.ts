@@ -41,13 +41,18 @@ export const listMemberAccess = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
     if (roleError || !isAdmin) throw new Error("Forbidden: admin role required");
-    const [profiles, access] = await Promise.all([
-      context.supabase.from("profiles").select("id, display_name").order("created_at", { ascending: false }),
+    const [members, access] = await Promise.all([
+      context.supabase.rpc("list_registration_members"),
       context.supabase.from("app_area_access").select("user_id, area, status, requested_at"),
     ]);
-    if (profiles.error) throw new Error(profiles.error.message);
     if (access.error) throw new Error(access.error.message);
-    return { profiles: profiles.data, access: access.data };
+    if (members.error?.code === "PGRST202") {
+      const { data, error } = await context.supabase.from("profiles").select("id, display_name").order("created_at", { ascending: false });
+      if (error) throw new Error(error.message);
+      return { profiles: data.map((profile) => ({ ...profile, email: null })), access: access.data };
+    }
+    if (members.error) throw new Error(members.error.message);
+    return { profiles: members.data, access: access.data };
   });
 
 export const reviewMemberAccess = createServerFn({ method: "POST" })

@@ -31,7 +31,7 @@ const CHALLENGE_SCREENS: Record<number, { label: string; open: () => void }> = {
   0: { label: "Onboarding", open: () => router.push({ pathname: "/(app)/onboarding", params: { edit: "1" } }) },
   8: { label: "Today's dashboard", open: () => router.push("/(app)/today") },
   9: { label: "21-Day Mindset Rewire", open: () => router.push("/(app)/mindset") },
-  10: { label: "Check-in History", open: () => router.push("/(app)/progress") },
+  10: { label: "All days", open: () => router.push("/(app)/overview") },
   11: { label: "Day 55 rewheel", open: () => router.push("/(app)/complete") },
   12: { label: "Challenge Complete", open: () => router.push("/(app)/complete") },
   13: { label: "All days", open: () => router.push("/(app)/overview") },

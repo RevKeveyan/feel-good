@@ -34,21 +34,22 @@ export function AdminAreaApprovalsView({ list, review }: {
     catch (e) { setError(e instanceof Error ? e.message : "Unable to update approval."); }
     finally { setBusy(null); }
   }
+  const visible = data?.profiles.filter((profile) => matchesClientSearch(query, profile.display_name, profile.email) && ((!from && !to) || data.access.some((row) => row.user_id === profile.id && matchesDateRange(row.requested_at, from, to)))) ?? [];
   return <section className="mb-10">
     <div className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
       <h2 className="min-w-0 text-lg font-semibold">Registration approvals</h2>
       <Button variant="ghost" size="icon" title="Refresh approvals" aria-label="Refresh approvals" onClick={load} className="shrink-0 bg-card ring-1 ring-foreground/10"><RefreshCw className="size-4" /></Button>
     </div>
-    <ClientListFilters query={query} onQuery={setQuery} dates={{ from, to, onFrom: setFrom, onTo: setTo, label: "Registration request date" }} />
+    <ClientListFilters query={query} onQuery={setQuery} searchPlaceholder="Type a name or email" dates={{ from, to, onFrom: setFrom, onTo: setTo, label: "Registration request date" }} />
     {error && <p role="alert" className="mb-4 text-sm text-destructive">{error}</p>}
     {!data && !error && <p className="text-sm text-muted-foreground">Loading approvals…</p>}
     <div className="space-y-3">
-      {data?.profiles.filter((profile) => matchesClientSearch(query, profile.display_name, profile.id) && ((!from && !to) || data.access.some((row) => row.user_id === profile.id && matchesDateRange(row.requested_at, from, to)))).map((profile) => <article key={profile.id} className="rounded-2xl border border-border bg-card p-4">
+      {visible.map((profile) => <article key={profile.id} className="rounded-2xl border border-border bg-card p-4">
         <h3 className="break-words font-semibold">{profile.display_name || "Unnamed member"}</h3>
-        <p className="mt-1 break-all font-mono text-[10px] text-muted-foreground">{profile.id}</p>
+        <p className="mt-1 break-words text-xs text-muted-foreground">{profile.email ?? "Email unavailable"}</p>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {(["challenge", "clinic"] as const).map((area) => {
-            const row = data.access.find((r) => r.user_id === profile.id && r.area === area);
+            const row = data?.access.find((r) => r.user_id === profile.id && r.area === area);
             const status = row?.status as AccessStatus | undefined;
             return <div key={area} className="rounded-2xl bg-background p-4 ring-1 ring-foreground/5">
               <p className="text-sm font-semibold">{area === "challenge" ? "The Feel Good Challenge" : "Clinic Clients"}</p>
@@ -63,6 +64,6 @@ export function AdminAreaApprovalsView({ list, review }: {
         </div>
       </article>)}
     </div>
-    {data && !data.profiles.some((profile) => matchesClientSearch(query, profile.display_name, profile.id) && ((!from && !to) || data.access.some((row) => row.user_id === profile.id && matchesDateRange(row.requested_at, from, to)))) && <p className="text-sm text-muted-foreground">No registrations match your search or dates.</p>}
+    {data && visible.length === 0 && <p className="text-sm text-muted-foreground">No registrations match your search or dates.</p>}
   </section>;
 }

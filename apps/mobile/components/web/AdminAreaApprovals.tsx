@@ -28,21 +28,21 @@ export function AdminAreaApprovalsView({ list, review }: {
     catch (e) { setError(e instanceof Error ? e.message : "Unable to update approval."); }
     finally { setBusy(null); }
   }
-  const visible = data?.profiles.filter((profile) => matchesClientSearch(query, profile.display_name, profile.id) && ((!from && !to) || data.access.some((row) => row.user_id === profile.id && matchesDateRange(row.requested_at, from, to)))) ?? [];
+  const visible = data?.profiles.filter((profile) => matchesClientSearch(query, profile.display_name, profile.email) && ((!from && !to) || data.access.some((row) => row.user_id === profile.id && matchesDateRange(row.requested_at, from, to)))) ?? [];
   return (
     <V cls="mb-10">
       <V cls="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <T cls="min-w-0 text-lg font-semibold">Registration approvals</T>
         <Btn variant="ghost" size="icon" accessibilityLabel="Refresh approvals" onPress={() => void load()} cls="shrink-0 bg-card ring-1 ring-foreground/10"><I as={RefreshCw} cls="size-4" /></Btn>
       </V>
-      <ClientListFilters query={query} onQuery={setQuery} dates={{ from, to, onFrom: setFrom, onTo: setTo, label: "Registration request date" }} />
+      <ClientListFilters query={query} onQuery={setQuery} searchPlaceholder="Type a name or email" dates={{ from, to, onFrom: setFrom, onTo: setTo, label: "Registration request date" }} />
       {error ? <T cls="mb-4 text-sm text-destructive">{error}</T> : null}
       {!data && !error && <T cls="text-sm text-muted-foreground">Loading approvals…</T>}
       <V cls="space-y-3">
         {visible.map((profile) => (
           <V key={profile.id} cls="rounded-2xl border border-border bg-card p-4">
             <T cls="font-semibold">{profile.display_name || "Unnamed member"}</T>
-            <T cls="mt-1 font-mono text-[10px] text-muted-foreground">{profile.id}</T>
+            <T cls="mt-1 text-xs text-muted-foreground">{profile.email ?? "Email unavailable"}</T>
             <V cls="mt-4 grid gap-4">
               {(["challenge", "clinic"] as const).map((area) => {
                 const row = data?.access.find((r) => r.user_id === profile.id && r.area === area);

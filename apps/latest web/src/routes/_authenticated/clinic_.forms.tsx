@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ClinicView } from "@/components/ClinicView";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +12,11 @@ const clinicStatusQuery = queryOptions({ queryKey: ["clinic-form-status"], query
 
 export const Route = createFileRoute("/_authenticated/clinic_/forms")({
   beforeLoad: () => requireAreaApproval("clinic"),
-  loader: ({ context }) => context.queryClient.ensureQueryData(clinicStatusQuery),
+  loader: async ({ context }) => {
+    const status = await context.queryClient.ensureQueryData(clinicStatusQuery);
+    if (status === null) throw redirect({ to: "/clinic", replace: true });
+    return status;
+  },
   head: () => ({
     meta: [
       { title: "Clinic forms, The Feel Good Society" },
@@ -65,6 +69,8 @@ function ClinicFormsPage() {
     if (error) { await supabase.storage.from("clinic-docs").remove([path]); throw new Error("The document could not be saved. Please try again."); }
     await loadFiles();
   }
+
+  if (status === null) return <Navigate to="/clinic" replace />;
 
   return (
     <div className="min-h-screen bg-background">

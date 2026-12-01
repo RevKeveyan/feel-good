@@ -86,7 +86,21 @@ function ClinicDocuments() {
         {!paths && !loadError && <ActivityIndicator color={twColors.foreground} />}
         {paths && CLINIC_DOC_TYPES.map((type) => {
           const path = paths[type];
-          return <Btn key={type} variant="outline" cls="min-h-12 w-full rounded-full" disabled={!path} onPress={() => path && void openPDF(path)}><I as={FileText} cls="size-4" />{CLINIC_DOC_LABELS[type]}{!path && " · Not uploaded"}</Btn>;
+          return (
+            <Btn
+              key={type}
+              variant="outline"
+              cls="h-auto min-h-12 w-full justify-start rounded-full"
+              disabled={!path}
+              onPress={() => path && void openPDF(path)}
+            >
+              <I as={FileText} size={16} />
+              <V cls="flex-1">
+                <T>{CLINIC_DOC_LABELS[type]}</T>
+                {!path && <T cls="text-xs font-normal">Not uploaded</T>}
+              </V>
+            </Btn>
+          );
         })}
         <ContactUsCard />
         <Btn variant="outline" cls="min-h-12 w-full rounded-full" onPress={() => router.replace("/(app)/choose")}>App areas</Btn>

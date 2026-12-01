@@ -3,7 +3,7 @@ import { Image, Linking } from "react-native";
 import { router } from "expo-router";
 import { Btn, I, Input, PageLogoRow, T, V } from "@/components/tw";
 import { WhatsAppGlyph } from "@/components/ui/WhatsAppGlyph";
-import { Bell, CalendarDays, Camera, KeyRound, LayoutGrid, LogOut, Mail, Plus, Watch, X } from "@/components/ui/icons";
+import { Bell, Camera, KeyRound, LayoutGrid, LogOut, Mail, Plus, Watch, X } from "@/components/ui/icons";
 import { CONTACT_EMAIL, WHATSAPP_LINK } from "@/lib/contact";
 import { DEFAULT_REMINDER, passwordChangeSchema, reminderSchema, type ReminderPreference } from "@/lib/clinic/settings";
 
@@ -20,7 +20,7 @@ function formatTimeTyping(text: string) {
 /** Web `components/SettingsView.tsx`. `accountExtra` and `testing` hold the mobile-only controls. */
 export function SettingsView({
   devices, displayName, email, deviceNote, onConnect, onRemove, onSignOut, reminder = DEFAULT_REMINDER, onSaveReminder, onChangePassword,
-  preview = false, onAppAccess, reminderNote, savedMessage, accountExtra, testing, profilePhoto, onOpenProgress,
+  preview = false, onAppAccess, reminderNote, savedMessage, accountExtra, testing, profilePhoto,
 }: {
   devices: DeviceRow[];
   displayName: string;
@@ -39,7 +39,6 @@ export function SettingsView({
   accountExtra?: ReactNode;
   testing?: ReactNode;
   profilePhoto?: { url: string | null; busy: boolean; onChange: () => void };
-  onOpenProgress?: () => void;
 }) {
   const [adding, setAdding] = useState(false);
   const [preference, setPreference] = useState(reminder);
@@ -135,8 +134,6 @@ export function SettingsView({
         <Btn variant="outline" cls="mt-3 h-12 w-full rounded-full text-sm font-semibold" onPress={onSignOut}><I as={LogOut} cls="size-4" /> Sign out</Btn>
         {accountExtra}
       </V>
-
-      {onOpenProgress && <Btn variant="outline" cls="min-h-12 w-full rounded-full" onPress={onOpenProgress}><I as={CalendarDays} cls="size-4" /> My progress</Btn>}
 
       <V cls="border-t border-border pt-6">
         <T cls="font-heading text-lg font-semibold">App support</T>

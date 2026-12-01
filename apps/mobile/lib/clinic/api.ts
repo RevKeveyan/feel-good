@@ -91,20 +91,26 @@ export async function requestAreaAccess(area: AppArea) {
 }
 
 export type MemberAccess = {
-  profiles: Array<{ id: string; display_name: string | null }>;
+  profiles: Array<{ id: string; display_name: string | null; email: string | null }>;
   access: Array<{ user_id: string; area: string; status: string; requested_at: string }>;
 };
 
 export async function listMemberAccess(): Promise<MemberAccess> {
   const userId = await requireUserId();
   await assertAdmin(userId);
-  const [profiles, access] = await Promise.all([
-    supabase.from("profiles").select("id, display_name").neq("id", userId).order("created_at", { ascending: false }),
+  const [members, access] = await Promise.all([
+    supabase.rpc("list_registration_members").neq("id", userId),
     supabase.from("app_area_access").select("user_id, area, status, requested_at"),
   ]);
-  if (profiles.error) throw new Error(profiles.error.message);
   if (access.error) throw new Error(access.error.message);
-  return { profiles: profiles.data ?? [], access: access.data ?? [] };
+  if (members.error?.code === "PGRST202") {
+    const { data, error } = await supabase.from("profiles").select("id, display_name")
+      .neq("id", userId).order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return { profiles: (data ?? []).map((profile) => ({ ...profile, email: null })), access: access.data ?? [] };
+  }
+  if (members.error) throw new Error(members.error.message);
+  return { profiles: members.data ?? [], access: access.data ?? [] };
 }
 
 export async function reviewMemberAccess(input: { userId: string; area: AppArea; status: AccessStatus }) {

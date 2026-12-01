@@ -47,7 +47,7 @@ export function AdminPreview({ onManageCare }: { onManageCare: () => void }) {
     { user_id: PREVIEW_CLIENT_ID, area: "clinic", status: "pending", requested_at: PREVIEW_DATE, reviewed_at: null },
     { user_id: PREVIEW_CLIENT_ID, area: "challenge", status: "approved", requested_at: PREVIEW_DATE, reviewed_at: PREVIEW_DATE },
   ]);
-  const list = useCallback(async () => ({ profiles: [{ id: PREVIEW_CLIENT_ID, display_name: "Suzzi Hartery", created_at: PREVIEW_DATE }], access }), [access]);
+  const list = useCallback(async () => ({ profiles: [{ id: PREVIEW_CLIENT_ID, display_name: "Suzzi Hartery", email: "member@example.test" }], access }), [access]);
   if (library) return <ClinicLibraryPreview administration onBack={() => setLibrary(false)} />;
   return <div className="px-6 pb-8 pt-6 sm:px-8">
     <PageLogoRow><h1 className="font-display text-3xl">Administration</h1></PageLogoRow>
