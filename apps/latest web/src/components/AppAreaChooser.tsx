@@ -8,7 +8,7 @@ const AREAS = [
   { area: "clinic" as const, title: "Clinic", lines: ["Your health forms,", "results, treatment plan", "and product details."], Icon: Stethoscope },
 ];
 
-const AREA_ACTION = "h-auto min-h-11 w-full gap-1 whitespace-normal rounded-full px-2 text-left text-[10px] min-[380px]:gap-2 min-[380px]:px-3 min-[380px]:text-[11px] sm:text-sm [&_svg]:size-3.5";
+const AREA_ACTION = "h-auto min-h-12 w-full gap-1 whitespace-normal rounded-full px-2 text-left text-[10px] min-[380px]:min-h-11 min-[380px]:gap-2 min-[380px]:px-3 min-[380px]:text-[11px] sm:text-sm [&_svg]:size-3.5";
 
 export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, brand = true }: {
   access: Partial<Record<AppArea, AccessStatus>>;
@@ -57,7 +57,7 @@ export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, br
                     <ArrowRight />
                   </Button>
                 ) : status ? (
-                  <Button className="h-auto min-h-11 w-full whitespace-normal rounded-full px-2 text-center text-[10px] leading-4 disabled:opacity-100 disabled:text-muted-foreground [&_svg]:size-3.5" variant="outline" disabled>
+                  <Button className="h-auto min-h-12 w-full whitespace-normal rounded-full px-2 text-center text-[10px] leading-4 disabled:opacity-100 disabled:text-muted-foreground min-[380px]:min-h-11 [&_svg]:size-3.5" variant="outline" disabled>
                     <Lock /> <span className="min-w-0">{status === "declined" ? "Not approved" : "Awaiting approval"}</span>
                   </Button>
                 ) : (

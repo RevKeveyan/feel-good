@@ -7,7 +7,7 @@ const AREAS = [
   { area: "clinic" as const, title: "Clinic", lines: ["Your health forms,", "results, treatment plan", "and product details."], Icon: Stethoscope },
 ];
 
-const AREA_ACTION = "h-auto min-h-11 w-full gap-1 rounded-full px-2 text-left text-[10px] min-[380px]:gap-2 min-[380px]:px-3 min-[380px]:text-[11px] sm:text-sm";
+const AREA_ACTION = "h-auto min-h-12 w-full gap-1 rounded-full px-2 text-left text-[10px] min-[380px]:min-h-11 min-[380px]:gap-2 min-[380px]:px-3 min-[380px]:text-[11px] sm:text-sm";
 
 /** Web `components/AppAreaChooser.tsx`. */
 export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, brand = true }: {
@@ -54,7 +54,7 @@ export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, br
                     <T cls="flex-1">Open {title}</T><I as={ArrowRight} size={14} />
                   </Btn>
                 ) : status ? (
-                  <Btn variant="outline" cls="h-auto min-h-11 w-full rounded-full px-2 text-[10px] leading-4 text-muted-foreground disabled:opacity-100" disabled>
+                  <Btn variant="outline" cls="h-auto min-h-12 w-full rounded-full px-2 text-[10px] leading-4 text-muted-foreground disabled:opacity-100 min-[380px]:min-h-11" disabled>
                     <I as={Lock} size={14} /><T cls="text-center" style={{ flexShrink: 1 }}>{status === "declined" ? "Not approved" : "Awaiting approval"}</T>
                   </Btn>
                 ) : (
