@@ -1,7 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { BrandCard } from "./Cards";
+import { Pressable } from "react-native";
+import { T, V } from "@/components/tw";
 import { HabitCopy, HabitPoints, HabitStatusDot } from "./HabitToggle";
-import { colors, fonts, radius, space, typeScale, withAlpha } from "@/src/theme";
 
 const WATER_INCREMENT = 250;
 const DOT_HIT_SLOP = { top: 12, bottom: 12, left: 12, right: 12 };
@@ -21,8 +20,8 @@ export function HydrateCard({ waterMl, targetMl, points, onChange }: Props) {
   const canComplete = !!onChange && hasTarget && !done;
 
   return (
-    <BrandCard style={[styles.card, done ? styles.cardDone : styles.cardOpen]}>
-      <View style={styles.row}>
+    <V cls="rounded-2xl bg-card p-4 ring-1 ring-foreground/5">
+      <V cls="mb-4 flex-row items-center gap-4">
         <Pressable
           onPress={canComplete ? () => onChange(targetMl) : undefined}
           disabled={!canComplete}
@@ -31,81 +30,37 @@ export function HydrateCard({ waterMl, targetMl, points, onChange }: Props) {
           accessibilityLabel="Hydrate"
           accessibilityState={{ checked: done, disabled: !canComplete }}
         >
-          <HabitStatusDot done={done} />
+          <HabitStatusDot done={done} showPartial />
         </Pressable>
         <HabitCopy
           title="Hydrate"
           subtitle={`${waterMl / 1000}L of ${targetMl / 1000}L`}
           done={done}
         />
-        <HabitPoints points={points} done={done} />
+        {!onChange && <HabitPoints points={points} done={done} />}
         {onChange ? (
-          <View style={styles.stepper}>
-            <Pressable
-              style={styles.stepBtn}
+          <V cls="flex-row shrink-0 gap-2">
+            <V
+              cls="size-10 items-center justify-center rounded-full bg-muted text-sm"
               onPress={() => onChange(Math.max(0, waterMl - WATER_INCREMENT))}
               disabled={waterMl <= 0}
-              accessibilityRole="button"
               accessibilityLabel="Remove water"
             >
-              <Text style={styles.stepText}>−</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.stepBtn, styles.stepBtnPrimary]}
+              <T>−</T>
+            </V>
+            <V
+              cls="size-10 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground"
               onPress={() => onChange(waterMl + WATER_INCREMENT)}
-              accessibilityRole="button"
               accessibilityLabel="Add water"
             >
-              <Text style={[styles.stepText, styles.stepTextPrimary]}>+</Text>
-            </Pressable>
-          </View>
+              <T>+</T>
+            </V>
+          </V>
         ) : null}
-      </View>
-      <View style={styles.track}>
-        <View style={[styles.fill, { width: `${progress}%` }]} />
-      </View>
-    </BrandCard>
+      </V>
+      <V cls="h-1.5 overflow-hidden rounded-full bg-primary/10">
+        <V cls="h-full bg-primary" style={{ width: `${progress}%` }} />
+      </V>
+    </V>
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    borderRadius: radius["2xl"],
-    padding: space.p4,
-  },
-  cardOpen: { borderColor: colors.ringPrimary },
-  cardDone: { borderColor: colors.ringHairline },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.lg,
-    marginBottom: space.lg,
-  },
-  stepper: { flexDirection: "row", gap: space.sm, flexShrink: 0 },
-  stepBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.full,
-    backgroundColor: colors.muted,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepBtnPrimary: { backgroundColor: colors.primary },
-  stepText: {
-    fontSize: typeScale.bodyMd.fontSize,
-    color: colors.foreground,
-    fontFamily: fonts.sans,
-  },
-  stepTextPrimary: { color: colors.primaryForeground },
-  track: {
-    height: 6,
-    borderRadius: radius.full,
-    backgroundColor: withAlpha(colors.primary, 0.1),
-    overflow: "hidden",
-  },
-  fill: {
-    height: "100%",
-    backgroundColor: colors.primary,
-    borderRadius: radius.full,
-  },
-});

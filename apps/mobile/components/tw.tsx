@@ -30,6 +30,7 @@ import {
   TextInput,
   View,
   useWindowDimensions,
+  type LayoutChangeEvent,
   type StyleProp,
   type TextInputProps,
   type TextStyle,
@@ -41,10 +42,11 @@ import { ROOT_TEXT, mergeText, resolve, textStyle, twColors, type TextProps } fr
 
 const TextCtx = createContext<TextProps>(ROOT_TEXT);
 const LogoRowCtx = createContext(false);
+const ButtonIconSizeCtx = createContext<number | undefined>(undefined);
 
-export function useTw(cls?: string) {
+export function useTw(cls?: string, containerWidth?: number) {
   const { width } = useWindowDimensions();
-  return resolve(cls, width);
+  return resolve(cls, width, containerWidth);
 }
 
 function flattenChildren(children: ReactNode): ReactNode[] {
@@ -61,7 +63,11 @@ function flattenChildren(children: ReactNode): ReactNode[] {
 function wrapText(nodes: ReactNode[]): ReactNode[] {
   const out: ReactNode[] = [];
   let run: Array<string | number> = [];
-  const flush = () => { if (run.length) { out.push(<T key={`t${out.length}`}>{run.join("")}</T>); run = []; } };
+  const flush = () => {
+    const content = run.join("").replace(/[\t\n\f\r ]+/g, " ").trim();
+    if (content) out.push(<T key={`t${out.length}`}>{content}</T>);
+    run = [];
+  };
   for (const node of nodes) {
     if (typeof node === "string" || typeof node === "number") run.push(node);
     else { flush(); out.push(node); }
@@ -87,10 +93,12 @@ type VProps = {
   pressedCls?: string;
   accessibilityLabel?: string;
   selected?: boolean;
+  containerWidth?: number;
+  onLayout?: (event: LayoutChangeEvent) => void;
 };
 
-export function V({ cls, style, children, onPress, disabled, pressedCls, accessibilityLabel, selected }: VProps) {
-  const r = useTw(cls);
+export function V({ cls, style, children, onPress, disabled, pressedCls, accessibilityLabel, selected, containerWidth, onLayout }: VProps) {
+  const r = useTw(cls, containerWidth);
   const pressed = useTw(pressedCls);
   const parent = useContext(TextCtx);
   if (r.hidden) return null;
@@ -135,6 +143,7 @@ export function V({ cls, style, children, onPress, disabled, pressedCls, accessi
         accessibilityState={{ disabled: !!disabled, selected }}
         disabled={disabled}
         onPress={onPress}
+        onLayout={onLayout}
         style={({ pressed: isPressed }) => [view, style, isPressed && (pressedCls ? pressed.view : { opacity: 0.85 })]}
       >
         {r.gradient ? <LinearGradient pointerEvents="none" colors={r.gradient.colors as [string, string, ...string[]]} start={r.gradient.start} end={r.gradient.end} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: view.borderRadius }} /> : null}
@@ -144,12 +153,12 @@ export function V({ cls, style, children, onPress, disabled, pressedCls, accessi
   }
   if (r.gradient) {
     return (
-      <LinearGradient colors={r.gradient.colors as [string, string, ...string[]]} start={r.gradient.start} end={r.gradient.end} style={[view, style]}>
+      <LinearGradient colors={r.gradient.colors as [string, string, ...string[]]} start={r.gradient.start} end={r.gradient.end} style={[view, style]} onLayout={onLayout}>
         {content}
       </LinearGradient>
     );
   }
-  return <View style={[view, style]} accessibilityLabel={accessibilityLabel}>{content}</View>;
+  return <View style={[view, style]} accessibilityLabel={accessibilityLabel} onLayout={onLayout}>{content}</View>;
 }
 
 type TProps = {
@@ -194,8 +203,10 @@ export function T({ cls, style, children, h, numberOfLines, onPress }: TProps) {
 export function I({ as: Icon, cls, size, color, strokeWidth = 2 }: { as: ComponentType<{ size?: number; color?: string; strokeWidth?: number }>; cls?: string; size?: number; color?: string; strokeWidth?: number }) {
   const r = useTw(cls);
   const parent = useContext(TextCtx);
+  const buttonIconSize = useContext(ButtonIconSizeCtx);
+  if (r.hidden) return null;
   const text = mergeText(parent, r.text);
-  const px = size ?? r.icon ?? (typeof r.view.width === "number" ? r.view.width : 24);
+  const px = size ?? buttonIconSize ?? r.icon ?? (typeof r.view.width === "number" ? r.view.width : 24);
   return <Icon size={px} color={color ?? text.color ?? "#000"} strokeWidth={strokeWidth} />;
 }
 
@@ -264,7 +275,9 @@ export function Btn({
     >
       {({ pressed }) => (
         <TextCtx.Provider value={pressed ? pressedText : baseText}>
-          {loading ? <ActivityIndicator color={baseText.color} /> : kids}
+          <ButtonIconSizeCtx.Provider value={16}>
+            {loading ? <ActivityIndicator color={baseText.color} /> : kids}
+          </ButtonIconSizeCtx.Provider>
         </TextCtx.Provider>
       )}
     </Pressable>
@@ -278,7 +291,9 @@ type FieldProps = Omit<TextInputProps, "style"> & { cls?: string; style?: StyleP
 /** A raw <input>/<textarea> styled only by its own classes (plus browser text defaults). */
 export function Field({ cls, style, multiline, ref, ...props }: FieldProps) {
   const r = useTw(cls);
+  const { width } = useWindowDimensions();
   const p = mergeText(ROOT_TEXT, r.text);
+  if (width < 640) p.size = 16;
   const ts = textStyle(p);
   return (
     <TextInput
@@ -294,7 +309,7 @@ export function Field({ cls, style, multiline, ref, ...props }: FieldProps) {
 
 /** shadcn `Input`: h-11 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm. */
 export function Input({ cls = "", ...props }: FieldProps) {
-  return <Field cls={`h-11 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base ${cls}`} {...props} />;
+  return <Field cls={`h-11 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm md:h-9 md:text-sm ${cls}`} {...props} />;
 }
 
 export function Label({ cls, children }: { cls?: string; children?: ReactNode }) {

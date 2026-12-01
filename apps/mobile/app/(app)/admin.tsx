@@ -53,12 +53,12 @@ export default function AdminScreen() {
           <T h cls="mt-4 text-2xl font-semibold">Administration</T>
         </PageLogoRow>
         <V cls="mb-8 mt-3"><T cls="text-sm text-muted-foreground">Review pending submissions and seed mock data for testing.</T></V>
+        <AdminAreaApprovalsView list={listMemberAccess} review={reviewMemberAccess} />
         {!isForbidden && <>
           <LibraryUploadPanel onUpload={uploadLibraryPdf} />
           <Btn variant="outline" cls="mb-5 min-h-12 w-full rounded-full" onPress={() => router.push("/(app)/practitioner/care")}>Manage client care plans</Btn>
           <Btn variant="outline" cls="mb-5 min-h-12 w-full rounded-full" onPress={() => router.push("/(app)/clinic/library")}>Edit Library PDFs</Btn>
           <Btn variant="outline" cls="mb-5 min-h-12 w-full rounded-full" onPress={() => router.push("/(app)/clinic/monitoring")}>Check-in monitoring</Btn>
-          <AdminAreaApprovalsView list={listMemberAccess} review={reviewMemberAccess} />
         </>}
         {flash && <V cls="mb-4 rounded-md border border-secondary bg-secondary/30 p-3"><T cls="text-sm text-foreground">{flash}</T></V>}
         {error && (

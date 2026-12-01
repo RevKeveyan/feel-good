@@ -12,17 +12,17 @@ export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, br
   access: Partial<Record<AppArea, AccessStatus>>;
   onEnter: (area: AppArea) => void;
   onRequest: (area: AppArea) => void;
-  onRefresh: () => void;
+  onRefresh?: () => void;
   busy?: boolean;
   brand?: boolean;
 }) {
   return (
-    <V cls={`w-full px-4 pb-0 min-[380px]:px-6 ${brand ? "pt-6" : "pt-4"}`}>
-      {brand && <PageLogoRow cls="mb-3 items-center"><T cls="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Area access</T></PageLogoRow>}
+    <V cls={`mx-auto w-full max-w-5xl px-4 pb-0 min-[380px]:px-6 sm:px-8 ${brand ? "pt-6" : "pt-4"}`}>
+      {brand && <PageLogoRow cls="mb-3"><T cls="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Area access</T></PageLogoRow>}
 
-      <V>
-        <T cls="font-display text-xl font-semibold uppercase leading-tight tracking-[-0.01em] text-foreground text-center">Good things happen here.</T>
-        <T cls="mt-1.5 text-xs leading-5 text-muted-foreground text-center">Personalised healthcare. Meaningful insights. Ongoing support.{"\n"}All in one place.</T>
+      <V cls="text-center">
+        <T cls="mx-auto max-w-3xl font-display text-xl font-semibold uppercase leading-tight tracking-[-0.01em] text-foreground sm:text-3xl">Good things happen here.</T>
+        <T cls="mx-auto mt-1.5 max-w-2xl text-xs leading-5 text-muted-foreground sm:text-sm">Personalised healthcare. Meaningful insights. Ongoing support.{"\n"}All in one place.</T>
       </V>
 
       <V cls="mt-2 grid grid-cols-2 gap-3">
@@ -30,7 +30,7 @@ export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, br
           const status = access[area];
           const approved = canEnterArea(status);
           return (
-            <V key={area} cls={`flex-col min-w-0 rounded-3xl p-3 ring-1 ${area === "challenge" ? "bg-secondary/35 ring-primary/15" : "bg-card ring-foreground/10"}`}>
+            <V key={area} cls={`min-w-0 flex-col rounded-3xl p-3 text-left ring-1 sm:p-6 ${area === "challenge" ? "bg-secondary/35 ring-primary/15" : "bg-card ring-foreground/10"}`}>
               <V cls="flex-row min-h-8 items-center justify-between gap-2">
                 <V cls={`size-8 shrink-0 items-center justify-center rounded-full ${area === "challenge" ? "bg-card" : "bg-primary"}`}>
                   <I as={Icon} cls={`size-4 ${area === "challenge" ? "text-primary" : "text-primary-foreground"}`} strokeWidth={1.8} />
@@ -44,7 +44,7 @@ export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, br
               </V>
               <V cls="mt-2.5 flex-1">
                 <T cls="font-display text-[clamp(1rem,4.6vw,1.75rem)] italic leading-[1.15] tracking-[-0.035em] text-foreground">{title}</T>
-                <T cls="mt-2.5 min-h-14 text-[11px] leading-4 text-muted-foreground">{lines.join("\n")}</T>
+                <T cls="mt-2.5 min-h-14 text-[11px] leading-4 text-muted-foreground sm:text-sm sm:leading-6">{lines.join("\n")}</T>
               </V>
               <V cls="mt-2.5">
                 {approved ? (
@@ -66,14 +66,16 @@ export function AppAreaChooser({ access, onEnter, onRequest, onRefresh, busy, br
         })}
       </V>
 
-      <V cls="mt-2 flex-row justify-center">
-        <Btn variant="ghost" onPress={onRefresh} disabled={busy} cls="h-10 rounded-full bg-card px-4 text-xs font-semibold ring-1 ring-foreground/10">
-          <I as={RefreshCw} cls="size-4" /> Check approval
-        </Btn>
-      </V>
+      {onRefresh && (
+        <V cls="mt-2 flex-row justify-center">
+          <Btn variant="ghost" onPress={onRefresh} disabled={busy} cls="h-10 rounded-full bg-card px-4 text-xs font-semibold ring-1 ring-foreground/10">
+            <I as={RefreshCw} cls="size-4" /> Check approval
+          </Btn>
+        </V>
+      )}
 
-      <V cls="mt-2 rounded-3xl bg-primary p-3 text-primary-foreground">
-        <T cls="text-xs font-medium leading-[1.1rem]">
+      <V cls="mt-2 rounded-3xl bg-primary p-3 text-primary-foreground sm:px-6">
+        <T cls="text-xs font-medium leading-[1.1rem] sm:text-sm sm:leading-6">
           <T cls="font-semibold text-brand-pink">Mission: </T>
           Making good health more personal, more accessible and more achievable. Bridging the gap between science and everyday health, we empower you with the knowledge, tools and personalised support to understand your body, take ownership of your health and feel good at every stage of life.
         </T>

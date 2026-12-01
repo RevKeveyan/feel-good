@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import {
   Alert,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,8 +10,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
-import { ArrowLeft, ArrowRight, Check, Lock, Sparkles } from "@/components/ui/icons";
+import { ArrowLeft, ArrowRight, Lock, Sparkles } from "@/components/ui/icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { VisionBoardGrid } from "@/components/VisionBoardGrid";
 import {
@@ -26,7 +24,7 @@ import {
   type WheelScores,
 } from "@feelgood/shared";
 import { supabase } from "@/lib/supabase";
-import { PageLogoRow, T, V } from "@/components/tw";
+import { Field, I, PageLogoRow, T, V } from "@/components/tw";
 import {
   GradientArea,
   PromptField,
@@ -37,10 +35,8 @@ import {
 import {
   Body,
   DisplayTitle,
-  GhostButton,
   IconLabel,
   Kicker,
-  Label,
   PrimaryButton,
   SoftOrb,
 } from "@/components/ui";
@@ -53,7 +49,6 @@ import {
   layout,
   opacity,
   radius,
-  shadows,
   space,
   typeScale,
   withAlpha,
@@ -265,38 +260,25 @@ export default function OnboardingScreen() {
         <PageLogoRow>
           <T cls="mb-3 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-foreground/70">Challenge <T cls="text-primary">·</T> Onboarding</T>
           <T cls="font-mono text-[10px] uppercase tracking-widest text-primary mb-3">{stepEyebrow(step)}</T>
-          <T h cls="font-display italic text-3xl leading-tight tracking-tight">{stepTitle(step)}</T>
+          <T h cls="font-display italic text-3xl leading-tight tracking-tight sm:text-4xl md:text-5xl">{stepTitle(step)}</T>
         </PageLogoRow>
-        <V cls="mb-6 mt-4">
-          <View style={styles.progressRow}>
-            {Array.from({ length: progressCount }).map((_, i) => (
-              <View key={i} style={styles.progressTrack}>
-                {i <= visibleIndex ? (
-                  <LinearGradient
-                    colors={[...gradients.progress]}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={styles.progressFill}
-                  />
-                ) : null}
-              </View>
-            ))}
-          </View>
+        <V cls="mb-6 mt-4 flex-row gap-1.5">
+          {Array.from({ length: progressCount }).map((_, i) => (
+            <V key={i} cls={`h-1.5 flex-1 rounded-full ${i <= visibleIndex ? "bg-linear-to-r from-primary via-secondary to-secondary" : "bg-foreground/10"}`} />
+          ))}
         </V>
         {stepSubtitle(step) ? (
-          <Body size="base" style={styles.subtitle}>
-            {stepSubtitle(step)}
-          </Body>
+          <T cls="mb-8 text-base leading-relaxed text-muted-foreground">{stepSubtitle(step)}</T>
         ) : null}
 
         {step === "welcome" && (
-          <GradientArea colorsStops={gradients.welcomeFoundation} contentStyle={styles.cardPad6}>
-            <Body style={styles.cardBody}>
+          <V cls="rounded-3xl bg-linear-to-br from-secondary/30 via-card to-primary/30 p-6 ring-1 ring-foreground/5">
+            <T cls="text-sm leading-relaxed text-foreground/80">
               Before Day 1, we&apos;ll spend a few minutes on the emotional foundation, why you&apos;re
               here, what you want to feel, and what success actually looks like for you. This
               is the part most challenges skip. It&apos;s what makes yours stick.
-            </Body>
-          </GradientArea>
+            </T>
+          </V>
         )}
 
         {step === "why" && (
@@ -333,56 +315,39 @@ export default function OnboardingScreen() {
         )}
 
         {step === "goals" && (
-          <View>
-            <View style={styles.goalsWrap}>
+          <V>
+            <V cls="grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
               {GOAL_OPTIONS.map((g) => {
                 const active = isGoalOn(g);
                 return (
-                  <Pressable
+                  <V
                     key={g}
+                    cls={`min-h-14 flex-row items-center justify-between gap-2 rounded-2xl p-4 text-left text-sm font-medium ring-1 ${active ? "bg-primary text-primary-foreground ring-primary shadow-md" : "bg-card text-foreground ring-foreground/10"}`}
                     onPress={() => toggleGoal(g)}
-                    style={styles.goalPressable}
+                    selected={active}
                   >
-                    {active ? (
-                      <View style={[styles.goalChip, styles.goalChipActive]}>
-                        <Label style={[styles.goalText, styles.goalTextActive]} numberOfLines={3}>
-                          {g}
-                        </Label>
-                        <View style={styles.goalCheckOn}>
-                          <Check size={10} color={colors.primary} strokeWidth={3} />
-                        </View>
-                      </View>
-                    ) : (
-                      <View style={styles.goalChip}>
-                        <Label style={styles.goalText} numberOfLines={3}>
-                          {g}
-                        </Label>
-                        <View style={styles.goalCheckOff} />
-                      </View>
-                    )}
-                  </Pressable>
+                    <T cls="flex-1">{g}</T>
+                    <V cls={`size-5 shrink-0 items-center justify-center rounded-full text-[10px] ${active ? "bg-card text-primary" : "bg-background ring-1 ring-foreground/10 text-transparent"}`}>
+                      <T>✓</T>
+                    </V>
+                  </V>
                 );
               })}
-            </View>
+            </V>
             {hasOther && (
-              <View style={styles.goalsOther}>
-                <Kicker style={styles.goalsOtherLabel}>
+              <V cls="mt-4 rounded-2xl bg-linear-to-br from-card to-secondary/30 p-4 ring-1 ring-foreground/5">
+                <T cls="mb-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                   Tell us what &quot;Other&quot; means to you
-                </Kicker>
-                <TextInput
-                  style={styles.goalsOtherInput}
+                </T>
+                <Field
+                  cls="w-full rounded-2xl bg-card/60 px-4 py-3 text-sm ring-1 ring-foreground/5"
                   value={otherText}
                   onChangeText={setOtherText}
                   placeholder="In a few words…"
-                  placeholderTextColor={withAlpha(colors.foreground, 0.3)}
-                  multiline
-                  textAlignVertical="top"
-                  returnKeyType="default"
-                  blurOnSubmit={false}
                 />
-              </View>
+              </V>
             )}
-          </View>
+          </V>
         )}
 
         {step === "commitment" && (
@@ -545,33 +510,22 @@ export default function OnboardingScreen() {
           </GradientArea>
         )}
 
-        <View style={[styles.navRow, step === "done" && styles.navRowDone]}>
-          {step !== "done" && (stepIndex > 0 || editing) ? (
-            <GhostButton
-              label="Back"
-              onPress={stepIndex > 0 ? back : () => router.back()}
-              style={styles.backBtn}
-              leadingIcon={
-                <ArrowLeft size={iconSizes.sm} color={colors.foreground70} strokeWidth={2} />
-              }
-            />
-          ) : null}
-          <PrimaryButton
-            label={ctaLabel}
-            onPress={next}
-            style={step === "done" ? styles.doneCta : styles.nextCta}
-            disabled={ctaDisabled}
-            trailingIcon={
-              step !== "done" ? (
-                <ArrowRight
-                  size={iconSizes.sm}
-                  color={colors.primaryForeground}
-                  strokeWidth={2}
-                />
-              ) : undefined
-            }
-          />
-        </View>
+        {step === "done" ? (
+          <V cls="mt-8 w-full rounded-full bg-primary py-4 text-center text-sm font-semibold text-primary-foreground" onPress={next}>
+            <T>{ctaLabel}</T>
+          </V>
+        ) : (
+          <V cls="mt-10 flex-row items-center justify-between gap-4">
+            {stepIndex > 0 || editing ? (
+              <V cls="min-h-11 flex-row items-center gap-1 rounded-full px-4 py-2 text-sm text-foreground/70" onPress={stepIndex > 0 ? back : () => router.back()}>
+                <I as={ArrowLeft} cls="size-4" /><T>Back</T>
+              </V>
+            ) : <V />}
+            <V cls={`min-h-12 flex-row items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-semibold text-primary-foreground ${ctaDisabled ? "opacity-40" : "shadow-lg shadow-primary/20"}`} onPress={next} disabled={ctaDisabled}>
+              <T>{ctaLabel}</T><I as={ArrowRight} cls="size-4" />
+            </V>
+          </V>
+        )}
       </ScrollView>
   );
 
@@ -655,115 +609,10 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     flexGrow: 1,
   },
-  pageKicker: {
-    color: colors.foreground70,
-    marginBottom: space.md,
-  },
-  progressRow: { flexDirection: "row", gap: 6 },
-  progressTrack: {
-    flex: 1,
-    height: 6,
-    borderRadius: radius.full,
-    backgroundColor: withAlpha(colors.foreground, 0.1),
-    overflow: "hidden",
-  },
-  progressFill: { flex: 1, height: "100%" },
-  stepEyebrow: {
-    color: colors.primary,
-    marginBottom: space.md,
-  },
-  title: {
-    fontSize: typeScale.stepTitle.fontSize,
-    lineHeight: typeScale.stepTitle.lineHeight,
-    letterSpacing: typeScale.stepTitle.letterSpacing,
-    color: colors.foreground,
-    marginBottom: space.lg,
-  },
-  subtitle: {
-    marginBottom: space["2xl"],
-    color: colors.mutedForeground,
-  },
   cardPad5: { padding: space.p5 },
   cardPad6: { padding: space.p6 },
   cardPad8: { padding: space.p8 },
-  cardBody: {
-    color: withAlpha(colors.foreground, 0.8),
-    lineHeight: 23,
-  },
   promptStack: { gap: space.p5 },
-  goalsWrap: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: space.sm,
-  },
-  goalPressable: {
-    flexBasis: "48%",
-    flexGrow: 1,
-  },
-  goalChip: {
-    flexGrow: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-    padding: space.p4,
-    borderRadius: radius["2xl"],
-    backgroundColor: colors.card,
-    borderWidth: borders.hairline,
-    borderColor: colors.border,
-  },
-  goalChipActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
-    ...shadows.card,
-  },
-  goalText: {
-    flex: 1,
-    flexShrink: 1,
-    color: colors.foreground,
-    fontSize: typeScale.bodyMd.fontSize,
-    lineHeight: 18,
-    fontFamily: fonts.sansMedium,
-  },
-  goalTextActive: {
-    color: colors.primaryForeground,
-  },
-  goalCheckOff: {
-    width: 20,
-    height: 20,
-    borderRadius: radius.full,
-    backgroundColor: colors.background,
-    borderWidth: borders.hairline,
-    borderColor: colors.border,
-    flexShrink: 0,
-  },
-  goalCheckOn: {
-    width: 20,
-    height: 20,
-    borderRadius: radius.full,
-    backgroundColor: colors.card,
-    alignItems: "center",
-    justifyContent: "center",
-    flexShrink: 0,
-  },
-  goalsOther: { marginTop: space.lg },
-  goalsOtherLabel: {
-    marginBottom: space.sm,
-    color: colors.mutedForeground,
-  },
-  goalsOtherInput: {
-    minHeight: 48,
-    backgroundColor: colors.card,
-    borderRadius: radius["2xl"],
-    borderWidth: borders.hairline,
-    borderColor: colors.ringHairline,
-    paddingHorizontal: space.inputX,
-    paddingVertical: space.md,
-    fontFamily: fonts.sans,
-    fontSize: typeScale.input.fontSize,
-    lineHeight: typeScale.input.lineHeight,
-    color: colors.foreground,
-  },
   pledge: {
     fontSize: typeScale.quote.fontSize,
     lineHeight: typeScale.quote.lineHeight,
@@ -839,18 +688,4 @@ const styles = StyleSheet.create({
     lineHeight: 23,
   },
   lockNoteTight: { marginTop: space.md },
-  navRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.lg,
-    marginTop: layout.screenPadTop,
-  },
-  navRowDone: { marginTop: space["2xl"] },
-  backBtn: { gap: space.xs },
-  nextCta: { paddingVertical: 14 },
-  doneCta: {
-    flex: 1,
-    paddingVertical: space.lg,
-  },
 });

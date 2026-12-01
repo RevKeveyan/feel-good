@@ -1,15 +1,25 @@
 import type { ReactNode } from "react";
-import logoAsset from "@/assets/feel-good-society-logo.png.asset.json";
+import { logoBounds, logoUrl } from "@/lib/brand-logo";
 
 export function BrandLogo({ className = "h-9 w-auto" }: { className?: string }) {
   return (
-    <img
-      src={logoAsset.url}
-      alt="The Feel Good Society"
-      className={className}
-      decoding="async"
-      draggable={false}
-    />
+    <span
+      className={`relative inline-block overflow-hidden ${className}`}
+      style={{ aspectRatio: logoBounds.width / logoBounds.height }}
+    >
+      <img
+        src={logoUrl}
+        alt="The Feel Good Society"
+        className="absolute h-auto max-w-none"
+        style={{
+          width: `${100 * logoBounds.imageSize / logoBounds.width}%`,
+          left: `${-100 * logoBounds.x / logoBounds.width}%`,
+          top: `${-100 * logoBounds.y / logoBounds.height}%`,
+        }}
+        decoding="async"
+        draggable={false}
+      />
+    </span>
   );
 }
 

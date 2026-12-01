@@ -41,10 +41,12 @@ export default function AppAccessScreen() {
     router.push("/(app)/today");
   }
 
+  const refreshApproval = state?.isAdmin ? undefined : () => void refetch();
+
   return (
-    <WebPage>
-      <V cls="px-6 pt-6">
-        <PageLogoRow cls="items-center">
+    <WebPage fillViewport>
+      <V cls="mx-auto max-w-5xl px-6 pt-6 sm:px-8">
+        <PageLogoRow>
           <T cls="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">App access</T>
         </PageLogoRow>
         <V cls="mt-2 flex-row flex-wrap items-center gap-2">
@@ -55,7 +57,7 @@ export default function AppAccessScreen() {
           </Btn>
         </V>
       </V>
-      <AppAreaChooser brand={false} access={state?.access ?? {}} onEnter={enter} onRequest={(area) => void requestAccess(area)} onRefresh={() => void refetch()} busy={busy || fetching} />
+      <AppAreaChooser brand={false} access={state?.access ?? {}} onEnter={enter} onRequest={(area) => void requestAccess(area)} onRefresh={refreshApproval} busy={busy || fetching} />
     </WebPage>
   );
 }

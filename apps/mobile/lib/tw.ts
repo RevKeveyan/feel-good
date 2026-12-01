@@ -5,9 +5,8 @@
  * fonts, sizes, line heights, colours, borders, radii, spacing and gradients stay 1:1.
  * Values mirror Tailwind v4 defaults plus the web theme in `src/styles.css`.
  *
- * Phone rules: `sm:`/`md:`/`lg:` (≥640px) never apply on a phone; `min-[Npx]:` and
- * `@min-[Npx]:` apply when the window is at least N wide. State variants (hover, focus,
- * group-open, aria-*) are ignored; `disabled:` is handled by the button components.
+ * Viewport queries use the screen width. Container queries use the measured parent
+ * width. Native controls render their interactive states separately.
  */
 import { Platform, type TextStyle, type ViewStyle } from "react-native";
 
@@ -76,6 +75,16 @@ const TRACKING: Record<string, number> = { tighter: -0.05, tight: -0.025, normal
 const LEADING: Record<string, number> = { none: 1, tight: 1.25, snug: 1.375, normal: 1.5, relaxed: 1.625, loose: 2 };
 const WEIGHTS: Record<string, number> = { thin: 100, extralight: 200, light: 300, normal: 400, medium: 500, semibold: 600, bold: 700, extrabold: 800, black: 900 };
 const MAX_W: Record<string, number> = { xs: 320, sm: 384, md: 448, lg: 512, xl: 576, "2xl": 672, "3xl": 768, "4xl": 896, "5xl": 1024 };
+const BREAKPOINTS: Record<string, number> = { sm: 640, md: 768, lg: 1024, xl: 1280, "2xl": 1536 };
+const SHADOWS: Record<string, ReadonlyArray<readonly [offsetY: number, blur: number, spread: number, opacity: number]>> = {
+  "2xs": [[1, 0, 0, 0.05]],
+  xs: [[1, 2, 0, 0.05]],
+  sm: [[1, 3, 0, 0.1], [1, 2, -1, 0.1]],
+  md: [[4, 6, -1, 0.1], [2, 4, -2, 0.1]],
+  lg: [[10, 15, -3, 0.1], [4, 6, -4, 0.1]],
+  xl: [[20, 25, -5, 0.1], [8, 10, -6, 0.1]],
+  "2xl": [[25, 50, -12, 0.25]],
+};
 
 const mono = Platform.select({ ios: "Menlo", android: "monospace", default: "monospace" }) as string;
 
@@ -107,6 +116,7 @@ export type TextProps = {
   transform?: TextStyle["textTransform"];
   align?: TextStyle["textAlign"];
   underline?: boolean;
+  strike?: boolean;
   /** important (`!`) size/leading/tracking that PageLogoRow headings must not override */
   important?: { size?: boolean; lineHeight?: boolean; tracking?: boolean };
 };
@@ -165,15 +175,17 @@ export function cssLength(value: string, width: number, fontSize = 16): number |
   return n;
 }
 
-function applies(variant: string, width: number): boolean {
-  if (!variant) return true;
-  const min = variant.match(/^@?min-\[(\d+)px\]$/);
-  if (min) return width >= Number(min[1]);
-  const max = variant.match(/^@?max-\[(\d+)px\]$/);
-  if (max) return width < Number(max[1]);
-  if (variant === "sm" || variant === "md" || variant === "lg" || variant === "xl") return width >= ({ sm: 640, md: 768, lg: 1024, xl: 1280 } as const)[variant];
-  if (variant === "motion-safe") return true;
-  return false; // hover, focus, disabled, group-*, aria-*, data-*, dark, etc.
+function variantOrder(variant: string, width: number, containerWidth: number | undefined): number {
+  if (variant === "motion-safe") return 0;
+  const breakpoint = BREAKPOINTS[variant];
+  if (breakpoint !== undefined) return width >= breakpoint ? breakpoint : -1;
+  const query = variant.match(/^(@?)(min|max)-\[(\d+)px\]$/);
+  if (!query) return -1;
+  const measured = query[1] ? containerWidth : width;
+  const limit = Number(query[3]);
+  if (measured === undefined) return -1;
+  if (query[2] === "min") return measured >= limit ? (query[1] ? 200000 : 0) + limit : -1;
+  return measured < limit ? (query[1] ? 300000 : 100000) - limit : -1;
 }
 
 function gradientDir(dir: string) {
@@ -187,8 +199,8 @@ function gradientDir(dir: string) {
 
 const cache = new Map<string, Resolved>();
 
-export function resolve(cls: string | undefined, width: number): Resolved {
-  const key = `${width >= 420 ? 420 : width >= 380 ? 380 : width >= 320 ? 320 : 0}|${cls ?? ""}`;
+export function resolve(cls: string | undefined, width: number, containerWidth?: number): Resolved {
+  const key = `${width}|${containerWidth ?? ""}|${cls ?? ""}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const out: Resolved = { view: {}, text: {} };
@@ -196,7 +208,7 @@ export function resolve(cls: string | undefined, width: number): Resolved {
   const t = out.text;
   let grad: { dir?: string; from?: string; via?: string; to?: string } | null = null;
   let ringWidth = 0, ringColor: string | null = null;
-  let borderWidths: Record<string, number> = {};
+  const borderWidths: Record<string, number> = {};
   let borderColor: string | null = null;
   let shadow: string | null = null, shadowColor: string | null = null;
   let gap: number | null = null, gapX: number | null = null, gapY: number | null = null;
@@ -204,13 +216,16 @@ export function resolve(cls: string | undefined, width: number): Resolved {
   // Tailwind v4: `leading-*` feeds --tw-leading, which wins over a text size's default leading.
   let leadingSet = false;
 
-  for (const rawToken of (cls ?? "").split(/\s+/).filter(Boolean)) {
-    // Variant prefix(es)
-    const segments = rawToken.split(/:(?![^[]*\])/);
-    const base0 = segments.pop()!;
-    if (!segments.every((s) => applies(s, width))) continue;
+  const tokens = (cls ?? "").split(/\s+/).filter(Boolean).flatMap((raw) => {
+    const segments = raw.split(/:(?![^[]*\])/);
+    const base = segments.pop()!;
+    const orders = segments.map((variant) => variantOrder(variant, width, containerWidth));
+    return orders.includes(-1) ? [] : [{ base, order: Math.max(0, ...orders) }];
+  }).sort((a, b) => a.order - b.order);
+
+  for (const { base } of tokens) {
     let important = false;
-    let token = base0;
+    let token = base;
     if (token.endsWith("!")) { important = true; token = token.slice(0, -1); }
     if (token.startsWith("!")) { important = true; token = token.slice(1); }
     const negative = token.startsWith("-");
@@ -238,7 +253,7 @@ export function resolve(cls: string | undefined, width: number): Resolved {
     if (token === "inset-y-0") { v.top = 0; v.bottom = 0; continue; }
     if (token === "inset-x-0") { v.left = 0; v.right = 0; continue; }
     if ((m = token.match(/^(top|right|bottom|left)-(.+)$/))) { const s = spacing(m[2]!, width); if (s !== null) v[m[1]!] = typeof s === "number" ? s * sign : s; continue; }
-    if ((m = token.match(/^z-/))) { continue; }
+    if ((m = token.match(/^z-(\d+)$/))) { v.zIndex = Number(m[1]) * sign; continue; }
     if ((m = token.match(/^opacity-(\d+)$/))) { v.opacity = Number(m[1]) / 100; continue; }
     if (token === "aspect-square") { v.aspectRatio = 1; continue; }
     if ((m = token.match(/^aspect-\[(\d+)\/(\d+)\]$/))) { v.aspectRatio = Number(m[1]) / Number(m[2]); continue; }
@@ -278,8 +293,10 @@ export function resolve(cls: string | undefined, width: number): Resolved {
       const s = spacing(m[2]!, width);
       if (s === null) continue;
       const val = typeof s === "number" ? s * sign : s;
-      const key = { p: "padding", px: "paddingHorizontal", py: "paddingVertical", pt: "paddingTop", pr: "paddingRight", pb: "paddingBottom", pl: "paddingLeft", m: "margin", mx: "marginHorizontal", my: "marginVertical", mt: "marginTop", mr: "marginRight", mb: "marginBottom", ml: "marginLeft" }[m[1]!]!;
-      v[key] = val;
+      const key = m[1]!;
+      const prefix = key.startsWith("p") ? "padding" : "margin";
+      const sides = { "": ["Top", "Right", "Bottom", "Left"], x: ["Left", "Right"], y: ["Top", "Bottom"], t: ["Top"], r: ["Right"], b: ["Bottom"], l: ["Left"] }[key.slice(1)]!;
+      for (const side of sides) v[`${prefix}${side}`] = val;
       continue;
     }
 
@@ -315,14 +332,14 @@ export function resolve(cls: string | undefined, width: number): Resolved {
       else borderWidths[side] = w;
       continue;
     }
-    if (token === "border-0") { borderWidths = {}; continue; }
+    if (token === "border-dashed" || token === "border-dotted" || token === "border-solid") { v.borderStyle = token.slice(7); continue; }
     if ((m = token.match(/^border-(.+)$/))) { const c = colorValue(m[1]!); if (c) borderColor = c; continue; }
     if ((m = token.match(/^ring(?:-(\d+))?$/))) { ringWidth = m[1] ? Number(m[1]) : 1; continue; }
     if ((m = token.match(/^ring-(.+)$/))) { const c = colorValue(m[1]!); if (c) ringColor = c; continue; }
     if (token.startsWith("outline") || token.startsWith("ring-offset")) continue;
 
     // Shadows
-    if ((m = token.match(/^shadow(?:-(sm|md|lg|xl|2xl|none))?$/))) { shadow = m[1] ?? "base"; continue; }
+    if ((m = token.match(/^shadow(?:-(2xs|xs|sm|md|lg|xl|2xl|none))?$/))) { shadow = m[1] ?? "sm"; continue; }
     if ((m = token.match(/^shadow-(.+)$/))) { const c = colorValue(m[1]!); if (c) shadowColor = c; continue; }
 
     // Backgrounds and gradients
@@ -337,7 +354,11 @@ export function resolve(cls: string | undefined, width: number): Resolved {
       const c = colorValue(`[${inner}]`);
       if (c && !/\d(px|rem|vw)|clamp|calc/.test(inner)) { t.color = c; continue; }
       const s = cssLength(inner, width);
-      if (s !== null) { t.size = s; if (important) t.important = { ...t.important, size: true }; }
+      if (s !== null) {
+        t.size = s;
+        if (!leadingSet) { t.lineHeight = undefined; t.lineHeightRatio = undefined; }
+        if (important) t.important = { ...t.important, size: true };
+      }
       continue;
     }
     if ((m = token.match(/^text-(left|center|right|justify)$/))) { t.align = m[1] as TextStyle["textAlign"]; continue; }
@@ -349,6 +370,7 @@ export function resolve(cls: string | undefined, width: number): Resolved {
     if (token === "uppercase" || token === "lowercase" || token === "capitalize") { t.transform = token; continue; }
     if (token === "normal-case") { t.transform = "none"; continue; }
     if (token === "underline") { t.underline = true; continue; }
+    if (token === "line-through") { t.strike = true; continue; }
     if ((m = token.match(/^tracking-(.+)$/))) {
       const raw = m[1]!;
       const em = TRACKING[raw] ?? (raw.startsWith("[") ? Number(raw.slice(1, -1).replace("em", "")) : NaN);
@@ -372,12 +394,7 @@ export function resolve(cls: string | undefined, width: number): Resolved {
     if ((m = token.match(/^line-clamp-(\d+)$/))) { out.lineClamp = Number(m[1]); continue; }
   }
 
-  // Ring + border → RN border (rings sit outside in CSS; in RN they become the border).
-  const hasBorder = Object.keys(borderWidths).length > 0;
-  if (ringWidth > 0) {
-    v.borderWidth = ringWidth;
-    v.borderColor = ringColor ?? alpha(twColors.ring!, 1);
-  } else if (hasBorder) {
+  if (Object.keys(borderWidths).length > 0) {
     if (borderWidths.all !== undefined) v.borderWidth = borderWidths.all;
     if (borderWidths.t !== undefined) v.borderTopWidth = borderWidths.t;
     if (borderWidths.b !== undefined) v.borderBottomWidth = borderWidths.b;
@@ -385,14 +402,11 @@ export function resolve(cls: string | undefined, width: number): Resolved {
     if (borderWidths.r !== undefined) v.borderRightWidth = borderWidths.r;
     v.borderColor = borderColor ?? twColors.border;
   }
-  if (shadow && shadow !== "none") {
-    const s = { sm: [1, 2, 0.05, 1], base: [1, 3, 0.1, 2], md: [4, 6, 0.1, 3], lg: [10, 15, 0.1, 6], xl: [20, 25, 0.1, 10], "2xl": [25, 50, 0.25, 16] }[shadow] ?? [1, 3, 0.1, 2];
-    v.shadowColor = shadowColor ? shadowColor.replace(/rgba\((\d+),(\d+),(\d+),[\d.]+\)/, "rgb($1,$2,$3)") : "#000";
-    v.shadowOffset = { width: 0, height: s[0] };
-    v.shadowRadius = s[1]! / 2;
-    v.shadowOpacity = shadowColor ? Math.min(0.35, (Number(shadowColor.match(/,([\d.]+)\)$/)?.[1] ?? 0.2))) : s[2];
-    v.elevation = s[3];
-  }
+  const boxShadow = (shadow ? SHADOWS[shadow] ?? [] : []).map(([offsetY, blurRadius, spreadDistance, opacity]) => ({
+    offsetX: 0, offsetY, blurRadius, spreadDistance, color: shadowColor ?? alpha("#000000", opacity),
+  }));
+  if (ringWidth > 0) boxShadow.unshift({ offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: ringWidth, color: ringColor ?? t.color ?? "#000000" });
+  if (boxShadow.length > 0) v.boxShadow = boxShadow;
   if (grad && (grad.from || grad.to)) {
     const from = grad.from ?? "rgba(255,255,255,0)";
     const to = grad.to ?? alpha(from.startsWith("#") ? from : "#FFFFFF", 0);
@@ -407,6 +421,7 @@ export function resolve(cls: string | undefined, width: number): Resolved {
   if (mxAuto && v.width === undefined && v.height === undefined) v.width = "100%";
   if (out.spaceY !== undefined && !out.grid) v.rowGap = out.spaceY;
   if (out.spaceX !== undefined && !out.grid) v.columnGap = out.spaceX;
+  if (cache.size >= 2048) cache.clear();
   cache.set(key, out);
   return out;
 }
@@ -420,7 +435,7 @@ export function mergeText(parent: TextProps, child: TextProps): TextProps {
   // CSS inheritance: a ratio set by the child replaces an inherited px value and vice versa.
   if (child.lineHeightRatio !== undefined && child.lineHeight === undefined) merged.lineHeight = undefined;
   if (child.lineHeight !== undefined && child.lineHeightRatio === undefined) merged.lineHeightRatio = undefined;
-  merged.important = { ...parent.important, ...child.important };
+  merged.important = child.important;
   return merged;
 }
 
@@ -436,11 +451,12 @@ export function textStyle(p: TextProps): TextStyle {
     fontSize: size,
     lineHeight,
     color: p.color ?? "#000000",
+    includeFontPadding: false,
   };
-  if (p.trackingEm) style.letterSpacing = p.trackingEm * size;
-  if (p.italic) style.fontStyle = "italic";
+  if (p.trackingEm !== undefined) style.letterSpacing = p.trackingEm * size;
+  if (p.italic !== undefined) style.fontStyle = p.italic ? "italic" : "normal";
   if (p.transform) style.textTransform = p.transform;
   if (p.align) style.textAlign = p.align;
-  if (p.underline) style.textDecorationLine = "underline";
+  if (p.underline || p.strike) style.textDecorationLine = p.underline && p.strike ? "underline line-through" : p.underline ? "underline" : "line-through";
   return style as TextStyle;
 }

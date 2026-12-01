@@ -1,9 +1,9 @@
 import { useState, type ReactNode } from "react";
-import { Linking } from "react-native";
+import { Image, Linking } from "react-native";
 import { router } from "expo-router";
 import { Btn, I, Input, PageLogoRow, T, V } from "@/components/tw";
 import { WhatsAppGlyph } from "@/components/ui/WhatsAppGlyph";
-import { Bell, KeyRound, LayoutGrid, LogOut, Mail, Plus, Watch, X } from "@/components/ui/icons";
+import { Bell, CalendarDays, Camera, KeyRound, LayoutGrid, LogOut, Mail, Plus, Watch, X } from "@/components/ui/icons";
 import { CONTACT_EMAIL, WHATSAPP_LINK } from "@/lib/contact";
 import { DEFAULT_REMINDER, passwordChangeSchema, reminderSchema, type ReminderPreference } from "@/lib/clinic/settings";
 
@@ -20,7 +20,7 @@ function formatTimeTyping(text: string) {
 /** Web `components/SettingsView.tsx`. `accountExtra` and `testing` hold the mobile-only controls. */
 export function SettingsView({
   devices, displayName, email, deviceNote, onConnect, onRemove, onSignOut, reminder = DEFAULT_REMINDER, onSaveReminder, onChangePassword,
-  preview = false, onAppAccess, reminderNote, savedMessage, accountExtra, testing,
+  preview = false, onAppAccess, reminderNote, savedMessage, accountExtra, testing, profilePhoto, onOpenProgress,
 }: {
   devices: DeviceRow[];
   displayName: string;
@@ -38,6 +38,8 @@ export function SettingsView({
   savedMessage?: string;
   accountExtra?: ReactNode;
   testing?: ReactNode;
+  profilePhoto?: { url: string | null; busy: boolean; onChange: () => void };
+  onOpenProgress?: () => void;
 }) {
   const [adding, setAdding] = useState(false);
   const [preference, setPreference] = useState(reminder);
@@ -49,6 +51,7 @@ export function SettingsView({
   const [feedback, setFeedback] = useState("");
   const linked = devices.filter((d) => d.status !== "none");
   const available = devices.filter((d) => d.status === "none");
+  const initials = displayName.trim().split(/\s+/).slice(0, 2).map((word) => word.charAt(0)).join("").toUpperCase();
 
   return (
     <V cls="space-y-6 p-6">
@@ -98,10 +101,20 @@ export function SettingsView({
 
       <V cls="rounded-3xl bg-card p-5 ring-1 ring-foreground/10">
         <T cls="font-heading text-lg font-semibold">Account</T>
-        <V cls="mt-3 rounded-2xl bg-background px-4 py-3 ring-1 ring-foreground/10">
-          <T cls="text-sm font-semibold">{displayName}</T>
-          <T cls="text-xs text-muted-foreground">{email}</T>
+        <V cls="mt-3 flex-row items-center gap-3 rounded-2xl bg-background px-4 py-3 ring-1 ring-foreground/10">
+          {profilePhoto && (
+            <V cls="size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-card">
+              {profilePhoto.url
+                ? <Image accessibilityLabel="Profile photo" source={{ uri: profilePhoto.url }} style={{ width: 48, height: 48 }} />
+                : <T cls="text-sm font-semibold text-muted-foreground">{initials || "FG"}</T>}
+            </V>
+          )}
+          <V cls="min-w-0 flex-1">
+            <T cls="text-sm font-semibold">{displayName}</T>
+            <T cls="text-xs text-muted-foreground">{email}</T>
+          </V>
         </V>
+        {profilePhoto && <Btn variant="outline" cls="mt-3 min-h-12 w-full rounded-full" disabled={profilePhoto.busy} onPress={profilePhoto.onChange}><I as={Camera} cls="size-4" />{profilePhoto.busy ? "Updating photo…" : "Change photo"}</Btn>}
         <Btn variant="outline" cls="mt-3 min-h-12 w-full rounded-full" onPress={() => { setChangingPassword((value) => !value); setFeedback(""); }}><I as={KeyRound} cls="size-4" /> Change password</Btn>
         {changingPassword && (
           <V cls="mt-4 space-y-4">
@@ -122,6 +135,8 @@ export function SettingsView({
         <Btn variant="outline" cls="mt-3 h-12 w-full rounded-full text-sm font-semibold" onPress={onSignOut}><I as={LogOut} cls="size-4" /> Sign out</Btn>
         {accountExtra}
       </V>
+
+      {onOpenProgress && <Btn variant="outline" cls="min-h-12 w-full rounded-full" onPress={onOpenProgress}><I as={CalendarDays} cls="size-4" /> My progress</Btn>}
 
       <V cls="border-t border-border pt-6">
         <T cls="font-heading text-lg font-semibold">App support</T>

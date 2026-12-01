@@ -58,13 +58,19 @@ export async function getAppAccess(): Promise<AppAccess> {
     supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
     supabase.rpc("has_role", { _user_id: userId, _role: "practitioner" }),
   ]);
-  if (access.error) throw new Error(access.error.message);
   if (adminRole.error) throw new Error(adminRole.error.message);
-  if (practitionerRole.error) throw new Error(practitionerRole.error.message);
-  return { access: access.data ?? [], isAdmin: adminRole.data === true, isPractitioner: practitionerRole.data === true };
+  const isAdmin = adminRole.data === true;
+  if (access.error && !isAdmin) throw new Error(access.error.message);
+  // An older backend may not recognise the practitioner role yet.
+  return {
+    access: access.data ?? [],
+    isAdmin,
+    isPractitioner: !practitionerRole.error && practitionerRole.data === true,
+  };
 }
 
 export function accessMap(data: AppAccess): Partial<Record<AppArea, AccessStatus>> {
+  if (data.isAdmin) return { challenge: "approved", clinic: "approved" };
   const access: Partial<Record<AppArea, AccessStatus>> = {};
   for (const row of data.access) {
     if ((row.area === "challenge" || row.area === "clinic") && (row.status === "approved" || row.status === "pending" || row.status === "declined")) access[row.area] = row.status;
@@ -93,7 +99,7 @@ export async function listMemberAccess(): Promise<MemberAccess> {
   const userId = await requireUserId();
   await assertAdmin(userId);
   const [profiles, access] = await Promise.all([
-    supabase.from("profiles").select("id, display_name").order("created_at", { ascending: false }),
+    supabase.from("profiles").select("id, display_name").neq("id", userId).order("created_at", { ascending: false }),
     supabase.from("app_area_access").select("user_id, area, status, requested_at"),
   ]);
   if (profiles.error) throw new Error(profiles.error.message);
@@ -114,8 +120,11 @@ export async function reviewMemberAccess(input: { userId: string; area: AppArea;
 
 /* ---------------------------------------------------------------- clinic status */
 
+export class ClinicFormsUnavailableError extends Error {}
+
 export async function getMyClinicFormStatus(): Promise<ClinicFormStatus> {
   const { data, error } = await supabase.rpc("get_my_clinic_form_status");
+  if (error?.code === "PGRST202") throw new ClinicFormsUnavailableError("Clinic forms are not available on this backend yet.");
   if (error) throw new Error("Unable to load your Clinic form dates.");
   return clinicFormStatusSchema.parse(data);
 }

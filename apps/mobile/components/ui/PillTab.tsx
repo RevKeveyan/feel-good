@@ -1,5 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { borders, colors, fonts, radius, space, typeScale } from "@/src/theme";
+import { T, V } from "@/components/tw";
 
 type Props = {
   tabs: string[];
@@ -9,47 +8,20 @@ type Props = {
 
 export function PillTab({ tabs, active, onChange }: Props) {
   return (
-    <View style={styles.wrap}>
+    <V cls="flex-row w-full rounded-full bg-card p-1 ring-1 ring-foreground/5">
       {tabs.map((tab) => {
         const isActive = tab === active;
         return (
-          <Pressable
+          <V
             key={tab}
             onPress={() => onChange(tab)}
-            style={[styles.tab, isActive && styles.tabActive]}
+            selected={isActive}
+            cls={`flex-1 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-widest ${isActive ? "bg-foreground text-background" : "text-muted-foreground"}`}
           >
-            <Text style={[styles.text, isActive && styles.textActive]}>{tab}</Text>
-          </Pressable>
+            <T cls="text-center">{tab}</T>
+          </V>
         );
       })}
-    </View>
+    </V>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: {
-    flexDirection: "row",
-    backgroundColor: colors.card,
-    borderRadius: radius.full,
-    padding: space.xs,
-    borderWidth: borders.hairline,
-    borderColor: colors.ringHairline,
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: space.sm,
-    paddingHorizontal: space.lg,
-    alignItems: "center",
-    borderRadius: radius.full,
-  },
-  tabActive: { backgroundColor: colors.foreground },
-  text: {
-    fontFamily: fonts.sansSemi,
-    fontSize: typeScale.bodySm.fontSize,
-    lineHeight: typeScale.bodySm.lineHeight,
-    textTransform: "uppercase",
-    letterSpacing: 1.2,
-    color: colors.mutedForeground,
-  },
-  textActive: { color: colors.background },
-});

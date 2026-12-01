@@ -1,5 +1,5 @@
 import fontUrl from "@fontsource/open-sans/files/open-sans-latin-400-normal.woff?url";
-import logoAsset from "@/assets/feel-good-society-logo.png.asset.json";
+import { logoBounds, logoUrl } from "@/lib/brand-logo";
 import type { ClinicReport } from "@/lib/clinic-reports";
 
 /** Called from a browser event only. PDF dependencies and document contents never run server-side. */
@@ -28,15 +28,22 @@ export async function createClinicReportPdf(report: ClinicReport): Promise<Blob>
     return rgb((pixel[0] ?? 0) / 255, (pixel[1] ?? 0) / 255, (pixel[2] ?? 0) / 255);
   };
   const ink = token("--foreground"), accent = token("--brand-red"), muted = token("--muted-foreground");
-  const logoResponse = await fetch(logoAsset.url);
+  const logoResponse = await fetch(logoUrl);
   if (!logoResponse.ok) throw new Error("Unable to load the report logo. Please try again.");
   const logo = await pdf.embedPng(await logoResponse.arrayBuffer());
   const width = 595.28, height = 841.89, margin = 42, bottom = 52;
   const contentWidth = width - margin * 2;
+  const logoScale = 52 / logoBounds.height;
+  const logoSize = logoBounds.imageSize * logoScale;
   let page = pdf.addPage([width, height]), y = 0;
   function newPage(first = false) {
     if (!first) page = pdf.addPage([width, height]);
-    page.drawImage(logo, { x: width - margin - 52 * logo.width / logo.height, y: height - margin - 52, width: 52 * logo.width / logo.height, height: 52 });
+    page.drawImage(logo, {
+      x: width - margin - (logoBounds.width + logoBounds.x) * logoScale,
+      y: height - margin - (logoBounds.imageSize - logoBounds.y) * logoScale,
+      width: logoSize,
+      height: logoSize,
+    });
     page.drawText(text(first ? report.title : "Clinical report, continued"), { x: margin, y: height - margin - 14, size: first ? 15 : 12, font, color: accent });
     y = height - margin - 40;
     // The subtitle may itself be longer than a line.

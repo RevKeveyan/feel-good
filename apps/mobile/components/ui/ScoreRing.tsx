@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { I, T, V } from "@/components/tw";
 import { CheckCircle2 } from "@/components/ui/icons";
 import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from "react-native-svg";
-import { DisplayTitle, Kicker } from "./Typography";
-import { colors, fonts, space, typeScale } from "@/src/theme";
+import { colors } from "@/src/theme";
 
 type Props = {
   score: number;
@@ -49,30 +49,26 @@ export function ScoreRing({ score, max = 100, habits, checkInDone, remaining }: 
           />
         </Svg>
         <View style={styles.center}>
-          <Kicker>Daily Score</Kicker>
-          <DisplayTitle size="xl" style={styles.score}>
-            {score}
-          </DisplayTitle>
+          <T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Daily Score</T>
+          <T cls="mt-1 font-display text-5xl italic">{score}</T>
           {checkInDone ? (
-            <View style={styles.completeRow}>
-              <CheckCircle2 size={12} color={colors.primary} strokeWidth={2} />
-              <Kicker style={styles.completeText}>Day complete</Kicker>
-            </View>
+            <V cls="mt-1 flex-row items-center gap-1 text-[10px] font-semibold uppercase tracking-widest text-primary">
+              <I as={CheckCircle2} cls="size-3" />
+              <T>Day complete</T>
+            </V>
           ) : null}
         </View>
       </View>
-      <View style={styles.meta}>
+      <V cls="mt-6 grid w-full grid-cols-3 divide-x divide-border">
         <MetaItem label="Habits" value={`${habits} / 5`} />
-        <View style={styles.divider} />
         <MetaItem
           label="Check-in"
           value={checkInDone ? "Done" : "Required"}
           muted={!checkInDone}
           accent={checkInDone}
         />
-        <View style={styles.divider} />
         <MetaItem label="Remaining" value={`${remaining} days`} accent />
-      </View>
+      </V>
     </View>
   );
 }
@@ -82,24 +78,19 @@ function MetaItem({
   value,
   muted,
   accent,
+  style,
 }: {
   label: string;
   value: string;
   muted?: boolean;
   accent?: boolean;
+  style?: React.ComponentProps<typeof V>["style"];
 }) {
   return (
-    <View style={styles.metaItem}>
-      <Kicker numberOfLines={1} style={styles.metaKicker}>
-        {label}
-      </Kicker>
-      <Text
-        numberOfLines={1}
-        style={[styles.metaValue, muted && styles.metaValueMuted, accent && styles.metaValueAccent]}
-      >
-        {value}
-      </Text>
-    </View>
+    <V cls="min-w-0 px-1 text-center sm:px-2" style={style}>
+      <T cls="font-mono text-[9px] uppercase text-muted-foreground sm:text-[10px]" numberOfLines={1}>{label}</T>
+      <T cls={`text-base font-semibold sm:text-lg ${accent ? "text-primary" : muted ? "text-muted-foreground" : "text-foreground"}`} numberOfLines={1}>{value}</T>
+    </V>
   );
 }
 
@@ -114,42 +105,4 @@ const styles = StyleSheet.create({
   },
   svg: { position: "absolute" },
   center: { alignItems: "center" },
-  score: { marginTop: 4 },
-  completeRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.xs,
-    marginTop: space.xs,
-  },
-  completeText: {
-    color: colors.primary,
-    fontFamily: fonts.sansSemi,
-    textTransform: "uppercase",
-    letterSpacing: 1,
-  },
-  meta: {
-    flexDirection: "row",
-    alignItems: "stretch",
-    width: "100%",
-    marginTop: space.p6,
-  },
-  /** Web: grid grid-cols-3 divide-x divide-border, each cell min-w-0 px-1 text-center. */
-  metaItem: { flex: 1, alignItems: "center", minWidth: 0, paddingHorizontal: 4 },
-  divider: {
-    width: 1,
-    backgroundColor: colors.border,
-    flexShrink: 0,
-  },
-  /** Web: font-mono text-[9px] uppercase. */
-  metaKicker: { letterSpacing: 0, textAlign: "center", fontSize: 9, lineHeight: 13.5 },
-  /** Web: whitespace-nowrap text-base font-semibold. */
-  metaValue: {
-    fontFamily: fonts.sansSemi,
-    fontSize: typeScale.bodyBase.fontSize,
-    lineHeight: 24,
-    color: colors.foreground,
-    textAlign: "center",
-  },
-  metaValueMuted: { color: colors.mutedForeground },
-  metaValueAccent: { color: colors.accent },
 });

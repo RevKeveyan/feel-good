@@ -1,17 +1,21 @@
 import { useCallback, useState } from "react";
 import { Alert } from "react-native";
 import { router, useFocusEffect } from "expo-router";
+import * as ImagePicker from "expo-image-picker";
 import { CHALLENGE_LENGTH, todayISO } from "@feelgood/shared";
 import { T, V } from "@/components/tw";
 import { SettingsView, type DeviceRow } from "@/components/web/SettingsView";
 import { WebPage } from "@/components/web/common";
 import { deleteAccount } from "@/lib/api";
 import { signOut } from "@/lib/auth";
-import { getReminderPreference, saveReminderPreference } from "@/lib/clinic/api";
+import { resolveAvatarUrl } from "@/lib/avatar";
+import { accessMap, getAppAccess, getReminderPreference, saveReminderPreference } from "@/lib/clinic/api";
 import { DEFAULT_REMINDER, type ReminderPreference } from "@/lib/clinic/settings";
+import { alertMediaPermissionNeeded } from "@/lib/media-permissions";
 import { ensureNotificationPermissions, scheduleDailyReminder, scheduleTestReminderInOneMinute } from "@/lib/notifications";
 import { notify } from "@/lib/notify";
 import { supabase } from "@/lib/supabase";
+import { formatUploadError, uploadLocalImage } from "@/lib/upload-image";
 
 /** No device is connected yet, so every row starts honest (same list as the web). */
 const DEVICES: DeviceRow[] = [
@@ -41,6 +45,9 @@ function TestingRow({ title, body, onPress, danger }: { title: string; body?: st
 export default function SettingsScreen() {
   const [email, setEmail] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [challengeApproved, setChallengeApproved] = useState(false);
   const [loading, setLoading] = useState(true);
   const [reminder, setReminder] = useState<ReminderPreference>(DEFAULT_REMINDER);
 
@@ -50,12 +57,58 @@ export default function SettingsScreen() {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) return;
       setEmail(userData.user.email ?? "");
-      const { data: profile } = await supabase.from("profiles").select("display_name").eq("id", userData.user.id).maybeSingle();
+      const [{ data: profile }, appAccess] = await Promise.all([
+        supabase.from("profiles").select("display_name, avatar_path").eq("id", userData.user.id).maybeSingle(),
+        getAppAccess().catch(() => null),
+      ]);
       setDisplayName(profile?.display_name ?? "Your account");
+      setChallengeApproved(appAccess !== null && accessMap(appAccess).challenge === "approved");
+      setAvatarUrl(await resolveAvatarUrl({ avatarPath: profile?.avatar_path, user: userData.user }));
       try { setReminder(await getReminderPreference()); } catch { notify.error("Unable to load saved reminder settings."); }
       setLoading(false);
     })();
   }, []));
+
+  function changePhoto() {
+    Alert.alert("Profile photo", "Choose a source", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Take photo", onPress: () => void selectPhoto("camera") },
+      { text: "Choose from library", onPress: () => void selectPhoto("library") },
+    ]);
+  }
+
+  async function selectPhoto(source: "camera" | "library") {
+    setUploadingPhoto(true);
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      if (!auth.user) return;
+      const permission = source === "camera"
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted) {
+        alertMediaPermissionNeeded(source === "camera"
+          ? "Camera access is required to take a profile photo."
+          : "Photo library access is required to choose a profile photo.");
+        return;
+      }
+
+      const options: ImagePicker.ImagePickerOptions = { quality: 0.8, allowsEditing: true, aspect: [1, 1], mediaTypes: ["images"] };
+      const result = source === "camera"
+        ? await ImagePicker.launchCameraAsync(options)
+        : await ImagePicker.launchImageLibraryAsync(options);
+      if (result.canceled) return;
+
+      const path = `${auth.user.id}/avatar.jpg`;
+      await uploadLocalImage({ bucket: "avatars", path, uri: result.assets[0].uri, contentType: "image/jpeg", upsert: true });
+      const { error } = await supabase.from("profiles").update({ avatar_path: path }).eq("id", auth.user.id);
+      if (error) throw error;
+      setAvatarUrl(await resolveAvatarUrl({ avatarPath: path, user: auth.user }));
+    } catch (error) {
+      Alert.alert("Upload failed", formatUploadError(error, "Could not save profile photo."));
+    } finally {
+      setUploadingPhoto(false);
+    }
+  }
 
   async function handleSignOut() {
     await signOut();
@@ -96,6 +149,8 @@ export default function SettingsScreen() {
         devices={DEVICES}
         displayName={displayName}
         email={email}
+        profilePhoto={{ url: avatarUrl, busy: uploadingPhoto, onChange: changePhoto }}
+        onOpenProgress={challengeApproved ? () => router.push("/(app)/progress") : undefined}
         reminder={reminder}
         reminderNote="Your preferred time is saved to your account and used for a daily reminder on this phone."
         savedMessage="Reminder preferences saved. Your daily phone reminder is set."

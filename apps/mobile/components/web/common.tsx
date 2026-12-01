@@ -25,14 +25,15 @@ import { notify } from "@/lib/notify";
 export type ScrollRef = RefObject<{ scrollTo: (options: { y: number; animated?: boolean }) => void } | null>;
 
 /** `_authenticated` layout on a phone: full-width `bg-background` page plus the Settings pill footer. */
-export function WebPage({ children, hideSettings = false, onSettings, scroll = true, scrollRef }: { children?: ReactNode; hideSettings?: boolean; onSettings?: () => void; scroll?: boolean; scrollRef?: ScrollRef }) {
+export function WebPage({ children, hideSettings = false, onSettings, scroll = true, scrollRef, fillViewport = false }: { children?: ReactNode; hideSettings?: boolean; onSettings?: () => void; scroll?: boolean; scrollRef?: ScrollRef; fillViewport?: boolean }) {
+  const [viewportHeight, setViewportHeight] = useState(0);
   const footer = hideSettings ? null : <SettingsFooter onPress={onSettings} />;
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: twColors.background }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         {scroll ? (
-          <ScrollView ref={scrollRef as never} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-            {children}
+          <ScrollView ref={scrollRef as never} keyboardShouldPersistTaps="handled" onLayout={fillViewport ? (event) => setViewportHeight(event.nativeEvent.layout.height) : undefined} showsVerticalScrollIndicator={false}>
+            {fillViewport ? <View style={{ minHeight: viewportHeight }}>{children}</View> : children}
             {footer}
           </ScrollView>
         ) : (
@@ -150,6 +151,7 @@ export function ClientListFilters({ query, onQuery, dates }: {
   onQuery: (value: string) => void;
   dates?: { from: string; to: string; onFrom: (value: string) => void; onTo: (value: string) => void; label: string };
 }) {
+  const [dateWidth, setDateWidth] = useState(0);
   const invalid = Boolean(dates?.from && dates.to && dates.from > dates.to);
   return (
     <V cls="my-4 min-w-0 space-y-3">
@@ -161,9 +163,9 @@ export function ClientListFilters({ query, onQuery, dates }: {
         </View>
       </V>
       {dates && (
-        <V>
+        <V onLayout={(event) => setDateWidth(event.nativeEvent.layout.width)}>
           <T cls="mb-2 text-xs font-semibold">{dates.label}</T>
-          <V cls="grid grid-cols-1 gap-3 @min-[320px]:grid-cols-2">
+          <V cls="grid grid-cols-1 gap-3 @min-[320px]:grid-cols-2" containerWidth={dateWidth}>
             <V cls="min-w-0 space-y-1.5"><T cls="text-xs text-muted-foreground">From date</T><DateInput cls="min-w-0 bg-card" value={dates.from} onChange={dates.onFrom} accessibilityLabel="From date" /></V>
             <V cls="min-w-0 space-y-1.5"><T cls="text-xs text-muted-foreground">To date</T><DateInput cls="min-w-0 bg-card" value={dates.to} onChange={dates.onTo} accessibilityLabel="To date" /></V>
           </V>

@@ -21,7 +21,6 @@ import {
   CheckCircle2,
   Flame,
   Heart,
-  LayoutGrid,
   Lock,
   X,
 } from "@/components/ui/icons";
@@ -53,16 +52,12 @@ import { StruggleSheet } from "@/components/StruggleSheet";
 import { MindsetLibrary } from "@/components/MindsetLibrary";
 import { Btn, I, PageLogoRow, T, V } from "@/components/tw";
 import { ChallengeReturnButtons, PersonalGreeting, SettingsFooter } from "@/components/web/common";
-import { Settings as SettingsIcon } from "@/components/ui/icons";
 import {
   Body,
-  BrandCard,
   BrandWordmark,
   DisplayTitle,
-  GradientCard,
   HabitToggle,
   HydrateCard,
-  IconLabel,
   Kicker,
   Label,
   PillTab,
@@ -71,15 +66,12 @@ import {
   ScoreRing,
   Screen,
   SoftOrb,
-  StatValue,
 } from "@/components/ui";
 import {
   borders,
   colors,
   fonts,
-  gradients,
   iconSizes,
-  opacity,
   radius,
   space,
   typeScale,
@@ -322,10 +314,6 @@ export default function TodayScreen() {
               </V>
             </PageLogoRow>
             <PersonalGreeting name={profile?.display_name ?? ""} />
-            <V cls="mt-4 flex-row items-center gap-2">
-              <Btn variant="ghost" size="icon" accessibilityLabel="App areas" onPress={() => router.push("/(app)/choose")} cls="size-10 rounded-full bg-card items-center justify-center ring-1 ring-foreground/10"><I as={LayoutGrid} cls="size-4 text-muted-foreground" /></Btn>
-              <Btn variant="ghost" size="icon" accessibilityLabel="Settings" onPress={() => router.push("/(app)/settings")} cls="size-10 rounded-full bg-card items-center justify-center ring-1 ring-foreground/10"><I as={SettingsIcon} cls="size-4 text-muted-foreground" /></Btn>
-            </V>
           </V>
 
           {day >= CHALLENGE_LENGTH && (
@@ -368,78 +356,37 @@ export default function TodayScreen() {
             <MindsetLibrary compact />
           ) : (
             <>
-          <View style={styles.statsRow}>
-            <GradientCard
-              colorsStops={gradients.streak}
-              style={[styles.statCard, styles.statCardStreak]}
-            >
-              <IconLabel
-                icon={<Flame size={iconSizes.sm} color={colors.destructive} strokeWidth={2} />}
-                gap={space.sm}
-              >
-                <Kicker style={styles.statKicker}>Streak</Kicker>
-              </IconLabel>
-              <View style={styles.statValueRow}>
-                <StatValue size="lg" style={styles.statValue}>
-                  {streak}
-                </StatValue>
-                <Body size="sm" style={styles.statUnit}>
-                  {streak === 1 ? "day" : "days"}
-                </Body>
-              </View>
-              <Text style={styles.statCaption}>
-                {streak === 0 ? "Complete today to start" : "Keep it going"}
-              </Text>
-            </GradientCard>
-            <Pressable style={styles.statPressable} onPress={() => router.push("/(app)/overview")}>
-              <GradientCard
-                colorsStops={gradients.journey}
-                style={[styles.statCard, styles.statCardJourney]}
-              >
-                <Kicker style={styles.statKicker}>Journey</Kicker>
-                <View style={styles.statValueRow}>
-                  <StatValue size="lg" style={styles.statValue}>
-                    {journeyPct}
-                  </StatValue>
-                  <Body size="sm" style={styles.statUnit}>
-                    %
-                  </Body>
-                </View>
-                <ProgressBar progress={journeyPct} />
-                <Text style={styles.statCaption}>
-                  {completedDaysCount(allEntries)} of {CHALLENGE_LENGTH} days complete
-                </Text>
-              </GradientCard>
-            </Pressable>
-          </View>
+          <V cls="mb-6 grid grid-cols-2 gap-3">
+            <V cls="rounded-2xl p-4 ring-1 ring-destructive/30 bg-linear-to-br from-destructive/25 to-accent/25">
+              <V cls="mb-1 flex-row items-center gap-2">
+                <I as={Flame} cls="size-4 text-destructive" />
+                <T cls="font-mono text-[10px] uppercase tracking-widest text-foreground/70">Streak</T>
+              </V>
+              <T cls="font-display text-2xl italic">{streak}<T cls="font-sans text-xs not-italic text-muted-foreground">{streak === 1 ? " day" : " days"}</T></T>
+              <T cls="mt-1 text-[11px] text-muted-foreground">{streak === 0 ? "Complete today to start" : "Keep it going"}</T>
+            </V>
+            <V cls="rounded-2xl p-4 ring-1 ring-lime/50 bg-linear-to-br from-lime/30 to-card" onPress={() => router.push("/(app)/overview")}>
+              <T cls="mb-1 font-mono text-[10px] uppercase tracking-widest text-foreground/70">Journey</T>
+              <T cls="font-display text-2xl italic">{journeyPct}<T cls="font-sans text-xs not-italic text-muted-foreground"> %</T></T>
+              <ProgressBar progress={journeyPct} />
+              <T cls="mt-1 text-[11px] text-muted-foreground">{completedDaysCount(allEntries)} of {CHALLENGE_LENGTH} days complete</T>
+            </V>
+          </V>
 
-          <GradientCard
-            colorsStops={gradients.score}
-            style={styles.scoreCard}
-            contentStyle={styles.scoreContent}
-            orb={
-              <SoftOrb
-                size={192}
-                blur={64}
-                color={colors.accent}
-                opacity={0.25}
-                bottom={-64}
-                left={-64}
-              />
-            }
-          >
+          <V cls="relative mb-8 flex-col items-center overflow-hidden rounded-3xl bg-linear-to-br from-card via-lime/10 to-destructive/15 p-5 ring-1 ring-foreground/5 sm:p-8">
+            <SoftOrb size={192} blur={64} color={colors.accent} opacity={0.25} bottom={-64} left={-64} />
             <ScoreRing
               score={score}
               habits={habits}
               checkInDone={checkInDone}
               remaining={remaining}
             />
-          </GradientCard>
+          </V>
 
-          <View style={styles.sectionHeader}>
-            <DisplayTitle size="sm" style={styles.sectionTitle}>The Feel Good Five</DisplayTitle>
-            <Kicker style={styles.sectionCount}>{habits} of 5 done</Kicker>
-          </View>
+          <V cls="mb-4 flex-row items-baseline justify-between">
+            <T cls="font-display text-xl italic">The Feel Good Five</T>
+            <T cls="font-mono text-[10px] text-muted-foreground">{habits} of 5 done</T>
+          </V>
 
           <View style={styles.habitStack}>
           <HabitToggle
@@ -500,13 +447,13 @@ export default function TodayScreen() {
           />
           </View>
 
-          <Pressable
-            style={[styles.checkInCard, checkInDone && styles.checkInDone]}
+          <V
+            cls={`relative mb-8 w-full overflow-hidden rounded-3xl p-6 ring-1 ${checkInDone ? "bg-card ring-foreground/5" : "bg-primary text-primary-foreground ring-primary"}`}
             onPress={() => setShowCheckIn(true)}
           >
-            <View style={styles.checkInKickerRow}>
+            <V cls="mb-1 flex-row items-center gap-2">
               {checkInDone ? (
-                <CheckCircle2 size={iconSizes.xs} color={colors.primary} strokeWidth={2} />
+                <I as={CheckCircle2} cls="size-3.5 text-primary" />
               ) : (
                 <Lock
                   size={iconSizes.xs}
@@ -514,75 +461,49 @@ export default function TodayScreen() {
                   strokeWidth={2}
                 />
               )}
-              <Kicker
-                style={
-                  checkInDone ? styles.checkInKickerDone : styles.checkInKickerOpen
-                }
-              >
+              <T cls="font-mono text-[10px] uppercase tracking-widest opacity-80">
                 {checkInDone ? "Daily check-in complete" : "Required to complete today"}
-              </Kicker>
-            </View>
-            <DisplayTitle
-              size="sm"
-              inverted={!checkInDone}
-              style={[styles.checkInTitle, checkInDone && { color: colors.foreground }]}
-            >
+              </T>
+            </V>
+            <T cls="mb-2 mt-1 font-display text-2xl italic">
               {checkInDone ? "Update today's reflection" : "How are you today?"}
-            </DisplayTitle>
-            <Body
-              inverted={!checkInDone}
-              style={[styles.checkInSub, checkInDone && styles.checkInSubDone]}
-            >
+            </T>
+            <T cls={`text-sm leading-relaxed ${checkInDone ? "text-muted-foreground" : "opacity-80"}`}>
               Energy, mood, stress, motivation, the daily check-in is what marks Day {day} as
               complete and keeps your streak alive.
-            </Body>
+            </T>
             <View style={[styles.checkInOrb, checkInDone && styles.checkInOrbDone]} />
-          </Pressable>
+          </V>
 
-          <BrandCard style={styles.photoCard}>
-            <View style={styles.photoHeader}>
-              <View style={styles.photoHeaderCopy}>
-                <Kicker>Week {week} of 8</Kicker>
-                <DisplayTitle size="sm" style={styles.photoTitle}>
-                  Weekly progress photo
-                </DisplayTitle>
-              </View>
-              <Camera size={iconSizes.md} color={colors.primary} strokeWidth={2} />
-            </View>
+          <V cls="rounded-3xl bg-card p-6 ring-1 ring-foreground/5">
+            <V cls="mb-4 flex-row items-center justify-between">
+              <V>
+                <T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Week {week} of 8</T>
+                <T cls="mt-1 font-display text-xl italic">Weekly progress photo</T>
+              </V>
+              <I as={Camera} cls="size-5 text-primary" />
+            </V>
             {photoUrl ? (
-              <View style={styles.photoMediaWrap}>
-                <Image source={{ uri: photoUrl }} style={styles.photoPreview} />
-                <View style={styles.photoBadge}>
-                  <Kicker style={styles.photoBadgeText}>Week {week}</Kicker>
-                </View>
-              </View>
+              <V cls="relative mb-4 aspect-[4/5] overflow-hidden rounded-2xl bg-muted">
+                <Image source={{ uri: photoUrl }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+                <T cls="absolute left-3 top-3 rounded-full bg-foreground/50 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-primary-foreground">Week {week}</T>
+              </V>
             ) : (
-              <Pressable style={styles.photoBox} onPress={uploadWeeklyPhoto}>
-                <Camera
-                  size={iconSizes.xl}
-                  color={withAlpha(colors.primary, 0.6)}
-                  strokeWidth={2}
-                  style={styles.photoBoxIcon}
-                />
-                <Label style={styles.photoHint}>Add your Week {week} photo</Label>
-                <Body size="sm" style={styles.photoSub}>
-                  Same pose, same light. Future you will thank you.
-                </Body>
-              </Pressable>
+              <V cls="mb-4 aspect-[4/5] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-primary/30 text-center" onPress={uploadWeeklyPhoto}>
+                <I as={Camera} cls="size-8 text-primary/60" />
+                <T cls="text-sm font-semibold">Add your Week {week} photo</T>
+                <T cls="max-w-[220px] text-xs text-muted-foreground">Same pose, same light. Future you will thank you.</T>
+              </V>
             )}
-            <PrimaryButton
-              label={uploadingPhoto ? "Uploading…" : photoUrl ? "Replace photo" : "Upload photo"}
-              onPress={uploadWeeklyPhoto}
-              disabled={uploadingPhoto}
-              loading={uploadingPhoto}
-              style={[styles.photoCta, uploadingPhoto && { opacity: opacity.disabledSoft }]}
-            />
+            <V cls={`w-full rounded-full bg-primary py-3 text-center text-sm font-semibold text-primary-foreground ${uploadingPhoto ? "opacity-60" : ""}`} onPress={uploadWeeklyPhoto} disabled={uploadingPhoto}>
+              <T>{uploadingPhoto ? "Uploading…" : photoUrl ? "Replace photo" : "Upload photo"}</T>
+            </V>
             {photoUrl && photoCreatedAt ? (
-              <Body size="sm" style={styles.photoSaved}>
+              <T cls="mt-3 text-center text-[11px] text-muted-foreground">
                 Saved {new Date(photoCreatedAt).toLocaleDateString()}
-              </Body>
+              </T>
             ) : null}
-          </BrandCard>
+          </V>
 
           {isDayComplete(entry) && <Label style={styles.completeBadge}>Day complete</Label>}
             </>
@@ -1048,79 +969,7 @@ const styles = StyleSheet.create({
     includeFontPadding: false,
   },
   quoteAuthor: { marginTop: space.md },
-  statsRow: { flexDirection: "row", gap: space.md, marginBottom: space.p6 },
-  statPressable: { flex: 1 },
-  statCard: {
-    flex: 1,
-    padding: space.p4,
-    borderRadius: radius["2xl"],
-  },
-  statCardStreak: { borderColor: withAlpha(colors.destructive, 0.3) },
-  statCardJourney: { borderColor: withAlpha(colors.lime, 0.5) },
-  statKicker: { color: colors.foreground70 },
-  statCaption: {
-    marginTop: space.xs,
-    fontFamily: fonts.sans,
-    fontSize: typeScale.meta.fontSize,
-    lineHeight: typeScale.meta.lineHeight,
-    color: colors.mutedForeground,
-  },
-  scoreCard: {
-    marginBottom: space["2xl"],
-    padding: space.p5,
-    overflow: "hidden",
-  },
-  scoreContent: { alignItems: "center", width: "100%" },
-  statValueRow: { flexDirection: "row", alignItems: "flex-end", gap: space.xs, marginTop: space.xs },
-  statValue: { lineHeight: 30 },
-  statUnit: {
-    fontStyle: "normal",
-    marginBottom: 2,
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "baseline",
-    marginBottom: space.lg,
-    gap: space.md,
-  },
-  sectionTitle: { marginBottom: 0 },
-  sectionCount: { letterSpacing: 0, textTransform: "none" },
   habitStack: { gap: space.md, marginBottom: space["2xl"] },
-  checkInCard: {
-    backgroundColor: colors.primary,
-    borderRadius: radius["3xl"],
-    padding: space.p6,
-    marginBottom: space["2xl"],
-    borderWidth: borders.hairline,
-    borderColor: colors.primary,
-    overflow: "hidden",
-    position: "relative",
-  },
-  checkInDone: {
-    backgroundColor: colors.card,
-    borderColor: colors.ringHairline,
-  },
-  checkInKickerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.sm,
-    marginBottom: space.xs,
-  },
-  checkInKickerOpen: { color: withAlpha(colors.primaryForeground, 0.8) },
-  checkInKickerDone: { color: withAlpha(colors.foreground, 0.8) },
-  checkInTitle: {
-    fontSize: typeScale.quote.fontSize,
-    lineHeight: typeScale.quote.lineHeight,
-    letterSpacing: typeScale.quote.letterSpacing,
-    marginTop: space.xs,
-    marginBottom: space.sm,
-  },
-  checkInSub: {
-    color: withAlpha(colors.primaryForeground, 0.8),
-    lineHeight: 23,
-  },
-  checkInSubDone: { color: colors.mutedForeground },
   checkInOrb: {
     position: "absolute",
     right: -29,
@@ -1132,69 +981,7 @@ const styles = StyleSheet.create({
     opacity: 0.1,
   },
   checkInOrbDone: { backgroundColor: colors.foreground },
-  photoCard: {
-    borderRadius: radius["3xl"],
-    padding: space.p6,
-  },
-  photoHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.md,
-    marginBottom: space.lg,
-  },
-  photoHeaderCopy: { flex: 1 },
-  photoTitle: { marginTop: space.xs },
-  photoMediaWrap: {
-    width: "100%",
-    alignSelf: "stretch",
-    position: "relative",
-  },
-  photoBox: {
-    width: "100%",
-    alignSelf: "stretch",
-    borderWidth: borders.thick,
-    borderStyle: "dashed",
-    borderColor: colors.ringPrimary,
-    borderRadius: radius["2xl"],
-    aspectRatio: 4 / 5,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.sm,
-    paddingHorizontal: space.p6,
-  },
-  photoBoxIcon: { marginBottom: 0 },
-  photoCta: { paddingVertical: space.md, marginTop: space.lg },
-  photoSaved: {
-    marginTop: 12,
-    fontSize: 11,
-    lineHeight: 14,
-    textAlign: "center",
-    color: colors.mutedForeground,
-  },
   reflectionLabel: { marginBottom: space.sm },
-  photoPreview: {
-    width: "100%",
-    alignSelf: "stretch",
-    aspectRatio: 4 / 5,
-    borderRadius: radius["2xl"],
-    backgroundColor: colors.muted,
-  },
-  photoBadge: {
-    position: "absolute",
-    top: space.md,
-    left: space.md,
-    backgroundColor: withAlpha(colors.pureBlack, 0.5),
-    borderRadius: radius.full,
-    paddingHorizontal: space.sm,
-    paddingVertical: space.xs,
-  },
-  photoBadgeText: { color: colors.white },
-  photoHint: { textAlign: "center" },
-  photoSub: {
-    textAlign: "center",
-    maxWidth: 220,
-  },
   linkRow: { marginTop: space.lg, paddingVertical: 16, alignItems: "center" },
   linkText: { letterSpacing: 2 },
   completeBadge: {

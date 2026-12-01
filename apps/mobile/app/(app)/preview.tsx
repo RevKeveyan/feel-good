@@ -13,7 +13,7 @@ import {
 import { ArrowRight } from "@/components/ui/icons";
 import { nextMonthlyDate } from "@/lib/clinic/clinic-availability";
 import { notify } from "@/lib/notify";
-import { twColors } from "@/lib/tw";
+import { alpha, twColors } from "@/lib/tw";
 
 /** Same tab list and ids as web `src/routes/preview.tsx` (id = index - 1). */
 const TABS = [
@@ -76,26 +76,24 @@ export default function PreviewScreen() {
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={{ flex: 1, backgroundColor: twColors.background }}>
       <V cls="border-b border-border bg-background/95">
-        <V cls="flex-row flex-wrap items-center justify-between gap-3 px-6 py-3">
-          <V onPress={() => router.back()}><T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">← Settings</T></V>
-          <V cls="flex-row min-w-0 flex-1 items-center gap-2">
+        <V cls="mx-auto max-w-5xl flex-row flex-wrap items-center justify-between gap-3 px-6 py-3 sm:py-4">
+          <V onPress={() => router.back()}><T cls="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">← Back</T></V>
+          <V cls="flex-row min-w-0 items-center gap-2">
             <T cls="text-xs text-muted-foreground">Preview</T>
-            <V cls="min-w-0 flex-1">
-              <Select cls="flex-row min-h-11 min-w-0 items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground" accessibilityLabel="Preview page" value={String(tab)} options={ORDER.map((i) => ({ value: String(i), label: TABS[i + 1] }))} onChange={(v) => choose(Number(v))} />
-            </V>
+            <Select cls="w-56 min-h-11 min-w-0 rounded-lg border border-border bg-card px-3 py-2 text-base text-foreground md:text-sm" accessibilityLabel="Preview page" value={String(tab)} options={ORDER.map((i) => ({ value: String(i), label: TABS[i + 1] }))} onChange={(v) => choose(Number(v))} />
           </V>
+          <T cls="hidden text-xs text-muted-foreground min-[380px]:inline-block">Sample data · local only</T>
           <BrandLogo height={40} />
         </V>
-        <T cls="px-6 pb-2 text-xs text-muted-foreground">Sample data · local only</T>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 8, gap: 8 }}>
           {ORDER.map((i) => (
             <Btn key={i} size="sm" variant={tab === i ? "default" : "outline"} onPress={() => choose(i)} cls={`h-10 shrink-0 rounded-full px-3 text-[11px] font-semibold ${tab === i ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground ring-1 ring-foreground/5"}`}>{TABS[i + 1]}</Btn>
           ))}
         </ScrollView>
       </V>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1, backgroundColor: alpha(twColors.muted!, 0.4) }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView ref={scrollRef as never} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 32 }}>
-          <V cls="overflow-hidden bg-background">
+          <V cls="mx-auto max-w-xl overflow-hidden bg-background ring-1 ring-foreground/5">
             {content}
             {tab !== 22 && <SettingsFooter onPress={() => setTab(22)} />}
           </V>
