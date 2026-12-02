@@ -1,21 +1,34 @@
 import { useEffect, useRef, useState } from "react";
-import { AccessibilityInfo, Animated, Easing, StyleSheet } from "react-native";
-import { Image } from "expo-image";
+import { AccessibilityInfo, Animated, AppState, Easing, StyleSheet } from "react-native";
+import { useEventListener } from "expo";
+import { useVideoPlayer, VideoView } from "expo-video";
 import { colors } from "@/src/theme";
 
-const introImage = require("../../../packages/shared/assets/feel-good-loading-original.gif");
+// The original GIF's 11 frames, at 200 ms each, encoded for native playback completion events.
+const introVideo = require("../assets/brand/feel-good-loading.mp4");
 
 type Props = {
   appReady: boolean;
-  onDisplay: () => void;
+  onDisplay: () => Promise<void>;
   onComplete: () => void;
 };
 
 export function BrandedLoadingExperience({ appReady, onDisplay, onComplete }: Props) {
   const [reduceMotion, setReduceMotion] = useState<boolean | null>(null);
-  const [displayed, setDisplayed] = useState(false);
-  const [holdElapsed, setHoldElapsed] = useState(false);
+  const [firstFrameRendered, setFirstFrameRendered] = useState(false);
+  const [splashDismissed, setSplashDismissed] = useState(false);
+  const [playbackFinished, setPlaybackFinished] = useState(false);
+  const [inForeground, setInForeground] = useState(() => AppState.currentState !== "background" && AppState.currentState !== "inactive");
   const opacity = useRef(new Animated.Value(1)).current;
+  const player = useVideoPlayer(introVideo, (video) => {
+    video.loop = false;
+    video.muted = true;
+  });
+
+  useEventListener(player, "playToEnd", () => setPlaybackFinished(true));
+  useEventListener(player, "statusChange", ({ status }) => {
+    if (status === "error") onComplete();
+  });
 
   useEffect(() => {
     let active = true;
@@ -27,19 +40,39 @@ export function BrandedLoadingExperience({ appReady, onDisplay, onComplete }: Pr
   }, []);
 
   useEffect(() => {
-    if (displayed) return;
-    const timeout = setTimeout(onComplete, 2500);
-    return () => clearTimeout(timeout);
-  }, [displayed, onComplete]);
+    const subscription = AppState.addEventListener("change", (state) => setInForeground(state === "active"));
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
-    if (!displayed) return;
-    const timeout = setTimeout(() => setHoldElapsed(true), reduceMotion ? 500 : 2200);
+    if (firstFrameRendered) return;
+    const timeout = setTimeout(onComplete, 10000);
     return () => clearTimeout(timeout);
-  }, [displayed, reduceMotion]);
+  }, [firstFrameRendered, onComplete]);
 
   useEffect(() => {
-    if (!holdElapsed || !appReady) return;
+    if (!firstFrameRendered) return;
+    let active = true;
+    void onDisplay().then(() => { if (active) setSplashDismissed(true); });
+    return () => { active = false; };
+  }, [firstFrameRendered, onDisplay]);
+
+  useEffect(() => {
+    if (!splashDismissed || reduceMotion === null || playbackFinished) return;
+    if (!inForeground) {
+      player.pause();
+      return;
+    }
+    if (reduceMotion) {
+      const timeout = setTimeout(() => setPlaybackFinished(true), 500);
+      return () => clearTimeout(timeout);
+    }
+    const frame = requestAnimationFrame(() => player.play());
+    return () => cancelAnimationFrame(frame);
+  }, [inForeground, playbackFinished, player, reduceMotion, splashDismissed]);
+
+  useEffect(() => {
+    if (!playbackFinished || !appReady) return;
     const fade = Animated.timing(opacity, {
       toValue: 0,
       duration: reduceMotion ? 600 : 1200,
@@ -48,7 +81,7 @@ export function BrandedLoadingExperience({ appReady, onDisplay, onComplete }: Pr
     });
     fade.start(({ finished }) => { if (finished) onComplete(); });
     return () => fade.stop();
-  }, [appReady, holdElapsed, onComplete, opacity, reduceMotion]);
+  }, [appReady, onComplete, opacity, playbackFinished, reduceMotion]);
 
   return (
     <Animated.View
@@ -57,19 +90,15 @@ export function BrandedLoadingExperience({ appReady, onDisplay, onComplete }: Pr
       accessibilityLabel="The Feel Good Society is loading"
       style={[styles.overlay, { opacity }]}
     >
-      {reduceMotion !== null && (
-        <Image
-          source={introImage}
-          style={styles.image}
-          contentFit="cover"
-          cachePolicy="memory-disk"
-          priority="high"
-          autoplay={!reduceMotion}
-          accessible={false}
-          onDisplay={() => { setDisplayed(true); onDisplay(); }}
-          onError={onComplete}
-        />
-      )}
+      <VideoView
+        player={player}
+        style={styles.image}
+        contentFit="cover"
+        nativeControls={false}
+        surfaceType="textureView"
+        accessible={false}
+        onFirstFrameRender={() => setFirstFrameRendered(true)}
+      />
     </Animated.View>
   );
 }

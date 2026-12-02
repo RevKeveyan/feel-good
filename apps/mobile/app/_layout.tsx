@@ -45,7 +45,7 @@ SplashScreen.preventAutoHideAsync().catch(() => undefined);
 const queryClient = new QueryClient();
 
 function hideNativeSplash() {
-  SplashScreen.hideAsync().catch(() => undefined);
+  return SplashScreen.hideAsync().catch(() => undefined);
 }
 
 function isAuthCallbackUrl(url: string) {
@@ -77,7 +77,10 @@ async function handleAuthUrl(url: string) {
 
 export default function RootLayout() {
   const [introVisible, setIntroVisible] = useState(true);
-  const finishIntro = useCallback(() => setIntroVisible(false), []);
+  const finishIntro = useCallback(() => {
+    void hideNativeSplash();
+    setIntroVisible(false);
+  }, []);
   const [fontsLoaded, fontError] = useFonts({
     LeagueSpartan_400Regular,
     LeagueSpartan_600SemiBold,
@@ -101,15 +104,6 @@ export default function RootLayout() {
 
   useEffect(() => {
     initAnalytics();
-  }, []);
-
-  useEffect(() => {
-    if (fontsReady && !introVisible) hideNativeSplash();
-  }, [fontsReady, introVisible]);
-
-  useEffect(() => {
-    const timer = setTimeout(hideNativeSplash, 2500);
-    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
