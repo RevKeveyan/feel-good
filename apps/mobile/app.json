@@ -3,14 +3,14 @@
     "name": "The Feel Good Society",
     "slug": "feel-good-challenge",
     "scheme": "feelgood",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.feelgoodsociety.challenge",
-      "buildNumber": "18",
+      "buildNumber": "19",
       "usesAppleSignIn": true,
       "infoPlist": {
         "NSCameraUsageDescription": "Take a profile photo or weekly progress and vision board photos.",
