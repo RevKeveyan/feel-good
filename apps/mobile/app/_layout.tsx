@@ -1,7 +1,8 @@
 import { Stack, router } from "expo-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, LogBox, StyleSheet, View } from "react-native";
+import { LogBox, StyleSheet, View } from "react-native";
+import { isRunningInExpoGo } from "expo";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import * as Linking from "expo-linking";
@@ -41,6 +42,9 @@ LogBox.ignoreLogs([
 ]);
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
+if (!isRunningInExpoGo()) {
+  SplashScreen.setOptions({ fade: false, duration: 0 });
+}
 
 const queryClient = new QueryClient();
 
@@ -77,10 +81,7 @@ async function handleAuthUrl(url: string) {
 
 export default function RootLayout() {
   const [introVisible, setIntroVisible] = useState(true);
-  const finishIntro = useCallback(() => {
-    void hideNativeSplash();
-    setIntroVisible(false);
-  }, []);
+  const finishIntro = useCallback(() => setIntroVisible(false), []);
   const [fontsLoaded, fontError] = useFonts({
     LeagueSpartan_400Regular,
     LeagueSpartan_600SemiBold,
@@ -133,6 +134,7 @@ export default function RootLayout() {
         {fontsReady ? (
           <View
             style={styles.screen}
+            pointerEvents={introVisible ? "none" : "auto"}
             accessibilityElementsHidden={introVisible}
             importantForAccessibility={introVisible ? "no-hide-descendants" : "auto"}
           >
@@ -145,11 +147,7 @@ export default function RootLayout() {
             </Stack>
             <Toaster />
           </View>
-        ) : !introVisible && (
-          <View style={styles.fallback}>
-            <ActivityIndicator color={colors.foreground} />
-          </View>
-        )}
+        ) : null}
         {introVisible && (
           <BrandedLoadingExperience
             appReady={fontsReady}
@@ -164,5 +162,4 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  fallback: { flex: 1, alignItems: "center", justifyContent: "center" },
 });
